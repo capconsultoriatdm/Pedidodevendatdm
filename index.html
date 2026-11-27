@@ -377,7 +377,7 @@ body{background:linear-gradient(180deg,#edf3f4 0,#f7f9f9 42%,#eef3f4 100%);color
 <div class="panel" id="centralInstalacaoPanel"><h3>Central de Custos • Gastos com Instalação</h3><div class="muted" style="margin:-6px 0 14px">Cadastre valores-base para os gastos de instalação. Use o mesmo padrão financeiro dos lançamentos de gastos do Pedido.</div><div id="centralInstalacao"></div></div>
 <div class="panel" id="centralMaoObraPanel"><h3>Central de Custos • Gastos com Mão de Obra</h3><div class="muted" style="margin:-6px 0 14px">Cadastre o custo real de cada funcionário. O sistema calcula provisões, custo da hora normal e hora extra. Todos os dados podem ser alterados e novos funcionários podem ser adicionados.</div><div id="centralMaoObra"></div></div>
 </section>
-<section class="section" id="pedidos"><div class="panel"><h3>Pedidos salvos</h3><div class="ped-toolbar"><input id="buscaPedidos" type="search" placeholder="Buscar por número, cliente, cidade ou telefone" oninput="renderLista()"/><span class="muted" id="contagemPedidos"></span></div><div class="ped-tabela-wrap"><table class="table ped-tabela"><thead><tr><th>Pedido</th><th>Data</th><th>Cliente</th><th>Cidade</th><th>Portas</th><th>Valor</th><th>Situação</th><th class="ped-acoes-th">Ações</th></tr></thead><tbody id="lista"></tbody></table></div></div></section>
+<section class="section" id="pedidos"><div class="pl-head"><p class="muted" style="margin:0">Consulte, edite, gere o PDF ou exclua os pedidos. A situação pode ser alterada direto na lista.</p><button class="primary" type="button" onclick="tdmNovoPedido(true)">＋ Novo pedido</button></div><div class="pl-kpis" id="plKpis"></div><div class="panel pl-panel"><div class="pl-toolbar"><label class="pl-busca"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="buscaPedidos" type="search" placeholder="Buscar por número, cliente, cidade ou telefone" oninput="renderLista()"/></label><select id="plFiltroStatus" aria-label="Filtrar por situação"></select><input id="plFiltroMes" type="month" aria-label="Filtrar por mês"/><button class="secondary" id="plLimpar" type="button">Limpar filtros</button><span class="pl-count" id="contagemPedidos"></span></div><div id="lista"></div></div></section>
 </main></div><div class="editor-backdrop" id="sectionEditor"><div class="editor-modal"><div class="editor-top"><div><b id="editorTitle">Editar seção</b><div class="muted" style="font-size:12px">Construtor de campos da TDM</div></div><button class="secondary" onclick="closeSectionEditor()" type="button">Fechar</button></div><div class="editor-content"><div class="editor-help">Monte a seção como peças: escolha o nome, o tipo e onde o campo fica. Para colocar dois campos lado a lado, use 50% nos dois e deixe “Continuar na mesma linha”. Para colocar um embaixo do outro, use 100% ou “Começar nova linha”. As opções avançadas ficam escondidas até você precisar.</div><div class="simple-guide"><div><b>1. O que é?</b><br/>Escolha o nome e o tipo do dado.</div><div><b>2. Onde fica?</b><br/>Defina largura e se continua ao lado ou começa embaixo.</div><div><b>3. Precisa de algo especial?</b><br/>Abra “Mais opções” só quando precisar.</div></div><div class="actions" style="margin-bottom:14px"><button class="primary" onclick="editorAddField()" type="button">+ Adicionar campo</button></div><div id="editorFields"></div><div class="actions" style="margin-top:16px"><button class="primary" onclick="saveSectionEditor()" type="button">Salvar alterações</button><button class="secondary" onclick="closeSectionEditor()" type="button">Cancelar</button></div></div></div></div><script>
 const pages=[['novo','Criar Pedido'],['pedidos','Pedidos Salvos'],['custosComponentes','Central de Custos']];const nav=document.getElementById('nav');pages.forEach(([id,n],i)=>{let b=document.createElement('button');b.textContent=n;b.dataset.id=id;b.onclick=()=>go(id);if(!i)b.className='active';nav.appendChild(b)});let pedidos=JSON.parse(localStorage.getItem('tdm_pedidos_completos')||'[]');let clientes=JSON.parse(localStorage.getItem('tdm_clientes')||'[]');let itemCount=0;
 async function carregarCidadesSC(){try{let r=await fetch('https://servicodados.ibge.gov.br/api/v1/localidades/estados/42/municipios?orderBy=nome');let cs=await r.json();cidadesSC.innerHTML=cs.map(c=>`<option value="${c.nome}"></option>`).join('')}catch(e){cidadesSC.innerHTML=['Blumenau','Rodeio','Indaial','Timbó','Pomerode','Ascurra','Apiúna','Rio dos Cedros','Gaspar','Brusque','Itajaí','Joinville','Florianópolis'].map(c=>`<option value="${c}"></option>`).join('')}}
@@ -4096,7 +4096,7 @@ function limparTudo(){
   limparPagamentos();
   novoPedidoOriginal();
   var s=function(id,v){var e=$(id);if(e)e.value=v};
-  s('payCondicao','personalizado');s('payEntradaValor','');s('payNumParcelas','1');s('payDataEntrada',hojeISO());s('payIntervaloDias','30');s('pagamentoObs','');
+  s('payCondicao','personalizado');s('tdmObsGeralCliente','');s('payEntradaValor','');s('payNumParcelas','1');s('payDataEntrada',hojeISO());s('payIntervaloDias','30');s('pagamentoObs','');
   if(window.tdmPrevistoSet)tdmPrevistoSet({});
   if(window.tdmOrcamentoCarregar)window.tdmOrcamentoCarregar();
   tdmMoiSet([]);
@@ -4126,10 +4126,11 @@ function coletarPedido(){
     formacaoVenda:{margemPct:margemValue(),impostoPct:impostoValue(),outros:vendaMoneyValue('outrosAcrescimosVenda'),lucro:parseDisplayedBRL(val('lucroVendaCalculado')),valorVenda:vendaMoneyValue('valorVendaFinal')},
     pagamentos:pagamentosComTipo(),pagamentoObs:val('pagamentoObs'),
     condicaoPagamento:{tipo:val('payCondicao'),entradaValor:num(val('payEntradaValor')),numeroParcelas:val('payNumParcelas'),dataEntrada:val('payDataEntrada'),intervaloDias:val('payIntervaloDias')},
-    previsao:val('previsao'),equipe:val('equipe'),prioridade:val('prioridade'),obsGeral:val('obsGeral'),
-    camposPersonalizados:getCustomValues(),status:'Salvo',salvoEm:new Date().toISOString()
+    previsao:val('previsao'),equipe:val('equipe'),prioridade:val('prioridade'),obsGeral:val('obsGeral'),obsCliente:val('tdmObsGeralCliente'),
+    camposPersonalizados:getCustomValues(),status:'Orçamento',salvoEm:new Date().toISOString()
   };
 }
+window.tdmColetarPedido=function(){return coletarPedido()};window.tdmNumeroEmEdicao=function(){return edicao?edicao.numero:''};
 salvarPedido=function(){
   if(!val('cliente').trim())return alert('Informe o nome do cliente.');
   if(!document.querySelectorAll('#itens .item').length)return alert('Adicione pelo menos uma porta/item.');
@@ -4144,7 +4145,7 @@ salvarPedido=function(){
   }
   if(!gravarPedidos(lista))return;
   try{salvarClienteAutomatico()}catch(e){}
-  alert(msg);edicao=null;limparTudo();mostrarEdicao();go('pedidos');
+  edicao=null;limparTudo();mostrarEdicao();go('pedidos');if(window.tdmPosSalvar)tdmPosSalvar(p);else alert(msg);
 };
 function setVal(id,v){var e=$(id);if(e)e.value=v==null?'':v}
 function restaurarDiaMaoObra(d){
@@ -4163,7 +4164,7 @@ function carregarPedido(p){
   edicao=null;limparTudo();
   // 1. Dados do pedido
   ['dataPedido','previsaoEntrega','cliente','documento','cidadeCliente','ruaCliente','bairroCliente','numeroCliente','telefone','email','previsao','equipe','prioridade','obsGeral','pagamentoObs'].forEach(function(id){if(p[id]!=null)setVal(id,p[id])});
-  if(!p.dataPedido&&p.data)setVal('dataPedido',String(p.data).slice(0,10));
+  if(!p.dataPedido&&p.data)setVal('dataPedido',String(p.data).slice(0,10));setVal('tdmObsGeralCliente',p.obsCliente||'');
   setVal('numero',p.numero||nextNum());
   // 2. Medidas em loco
   itens.innerHTML='';var its=Array.isArray(p.itens)?p.itens:[];if(its.length)its.forEach(function(it){addItem(it||{})});else addItem();
@@ -4238,10 +4239,361 @@ var goOriginal=go;
 go=function(id){var r=goOriginal.apply(this,arguments);var btn=$('tdmBtnNovoPedido');if(btn)btn.style.display=id==='novo'?'':'none';mostrarEdicao();return r};
 
 /* Etiqueta de versão (para conferir se o navegador abriu o arquivo novo) */
-(function(){var txt='Versão 195 · 26/11/2026';var css=document.createElement('style');css.textContent='.tdm-versao{font-size:11px;color:#9fb8b4;padding:14px 12px 0;letter-spacing:.3px}#tdmDrawer .tdm-versao{color:#5d7378;padding:4px 2px}@media(max-width:900px){.side>.tdm-versao{display:none}}';document.head.appendChild(css);var s=document.querySelector('.app .side');if(s&&!s.querySelector('.tdm-versao')){var d=document.createElement('div');d.className='tdm-versao';d.textContent=txt;s.appendChild(d)}var dp=document.querySelector('#tdmDrawer .d-panel');if(dp&&!dp.querySelector('.tdm-versao')){var e=document.createElement('div');e.className='tdm-versao';e.textContent=txt;dp.appendChild(e)}})();
+var TDM_VERSAO=197;
+(function(){var txt='Versão '+TDM_VERSAO+' · 27/11/2026';var css=document.createElement('style');css.textContent='.tdm-versao{font-size:11px;color:#9fb8b4;padding:14px 12px 0;letter-spacing:.3px}#tdmDrawer .tdm-versao{color:#5d7378;padding:4px 2px}@media(max-width:900px){.side>.tdm-versao{display:none}}';document.head.appendChild(css);var s=document.querySelector('.app .side');if(s&&!s.querySelector('.tdm-versao')){var d=document.createElement('div');d.className='tdm-versao';d.textContent=txt;s.appendChild(d)}var dp=document.querySelector('#tdmDrawer .d-panel');if(dp&&!dp.querySelector('.tdm-versao')){var e=document.createElement('div');e.className='tdm-versao';e.textContent=txt;dp.appendChild(e)}})();
+/* Aviso de versão nova: o site às vezes continua entregando o arquivo antigo (cache).
+   O sistema confere o arquivo publicado e, se houver versão mais nova, mostra um botão para atualizar. */
+(function(){
+  if(!/^https?:$/.test(location.protocol))return;
+  function conferir(){
+    fetch(location.pathname+'?verificar='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(txt){
+      var m=/var TDM_VERSAO=(\d+);/.exec(txt||'');if(!m||Number(m[1])<=TDM_VERSAO||$('tdmNovaVersao'))return;
+      var b=document.createElement('div');b.id='tdmNovaVersao';
+      b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:90px;z-index:2147483300;background:#0f5d66;color:#fff;border-radius:14px;padding:12px 14px;box-shadow:0 10px 30px #0004;display:flex;gap:10px;align-items:center;font:600 14px Arial,sans-serif;max-width:92vw';
+      b.innerHTML='<span>Há uma versão nova do sistema ('+m[1]+').</span><button type="button" style="border:0;border-radius:10px;padding:9px 12px;background:#d9a441;color:#18271f;font-weight:800;cursor:pointer">Atualizar agora</button>';
+      b.querySelector('button').onclick=function(){location.replace(location.pathname+'?v='+m[1]+location.hash)};
+      document.body.appendChild(b);
+    }).catch(function(){});
+  }
+  setTimeout(conferir,4000);setInterval(conferir,10*60*1000);
+})();
 /* Estado inicial */
 renderComponentes();tdmMoiCalcular();renderLista();
 var ativo=document.querySelector('.section.active');go(ativo?ativo.id:'novo');
+})();
+</script>
+<style id="tdm-v197-style">
+/* ===== Pedidos salvos ===== */
+#pedidos .pl-head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin:0 0 14px}
+#pedidos .pl-head h2{margin:0;font-size:22px;color:#0b4249}
+#pedidos .pl-head p{margin:4px 0 0}
+#pedidos .pl-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0 0 14px}
+#pedidos .pl-kpi{background:#fff;border:1px solid #d9e3e5;border-radius:16px;padding:14px 16px;box-shadow:0 6px 18px #0b42490d;position:relative;overflow:hidden}
+#pedidos .pl-kpi:before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;background:#0f5d66}
+#pedidos .pl-kpi.ouro:before{background:#d9a441}#pedidos .pl-kpi.verde:before{background:#15803d}#pedidos .pl-kpi.laranja:before{background:#c2410c}
+#pedidos .pl-kpi span{display:block;font-size:11px;font-weight:800;color:#667b80;text-transform:uppercase;letter-spacing:.3px}
+#pedidos .pl-kpi b{display:block;font-size:21px;color:#0b4249;margin-top:6px;overflow-wrap:anywhere}
+#pedidos .pl-kpi small{display:block;color:#7a8b8f;font-size:12px;margin-top:2px}
+#pedidos .pl-panel{padding:0;overflow:hidden}
+#pedidos .pl-toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding:14px 16px;border-bottom:1px solid #e3ecee;background:#f8fbfb}
+#pedidos .pl-busca{flex:1 1 260px;display:flex;align-items:center;gap:8px;background:#fff;border:1px solid #cddadd;border-radius:11px;padding:0 11px}
+#pedidos .pl-busca svg{width:17px;height:17px;stroke:#667b80;fill:none;stroke-width:2;flex:none}
+#pedidos .pl-busca input{border:0!important;outline:0;background:transparent;padding:11px 0;width:100%;box-shadow:none!important}
+#pedidos .pl-toolbar select,#pedidos .pl-toolbar input[type=month]{padding:10px;border:1px solid #cddadd;border-radius:11px;background:#fff;color:#163036;min-width:150px}
+#pedidos .pl-toolbar .pl-count{color:#667b80;font-size:13px;margin-left:auto}
+#pedidos .pl-tabela{width:100%;border-collapse:collapse}
+#pedidos .pl-tabela th{font-size:11px;text-transform:uppercase;letter-spacing:.3px;color:#667b80;text-align:left;padding:11px 14px;border-bottom:1px solid #e3ecee;background:#fff}
+#pedidos .pl-tabela td{padding:13px 14px;border-bottom:1px solid #edf2f3;vertical-align:middle;font-size:14px}
+#pedidos .pl-tabela tr:hover td{background:#f8fbfb}
+#pedidos .pl-tabela tr.pl-editando td{background:#fff9ec}
+#pedidos .pl-num b{display:block;color:#0b4249;font-size:15px}
+#pedidos .pl-num small,#pedidos .pl-cli small{display:block;color:#7a8b8f;font-size:12px;margin-top:2px}
+#pedidos .pl-cli b{display:block;color:#163036}
+#pedidos .pl-valor b{display:block;color:#0b4249}
+#pedidos .pl-bar{height:6px;border-radius:99px;background:#e6eeef;margin-top:6px;overflow:hidden;max-width:150px}
+#pedidos .pl-bar i{display:block;height:100%;background:#15803d;border-radius:99px}
+#pedidos .pl-valor small{display:block;font-size:11px;color:#667b80;margin-top:3px}
+#pedidos .pl-status{border:1px solid transparent;border-radius:999px;padding:6px 10px;font-weight:700;font-size:12px;cursor:pointer;max-width:150px}
+#pedidos .st-orcamento{background:#eef2f7;color:#374a63}#pedidos .st-aprovado{background:#e7f6ec;color:#15803d}#pedidos .st-producao{background:#fff4e5;color:#9a5a0b}
+#pedidos .st-instalacao{background:#e8f1fd;color:#1d4f91}#pedidos .st-concluido{background:#dff3f1;color:#0f5d66}#pedidos .st-cancelado{background:#fdeaea;color:#b23b3b}
+#pedidos .pl-acoes{display:flex;gap:6px;justify-content:flex-end;flex-wrap:nowrap}
+#pedidos .pl-acoes button{padding:8px 11px;font-size:13px;white-space:nowrap;border-radius:10px}
+#pedidos .pl-acoes .pl-pdf{background:#fbf3e2;color:#7a5410}
+#pedidos .pl-vazio{padding:40px 16px;text-align:center;color:#667b80}
+#pedidos .pl-vazio b{display:block;font-size:16px;color:#163036;margin-bottom:6px}
+@media(max-width:900px){#pedidos .pl-kpis{grid-template-columns:1fr 1fr}}
+@media(max-width:760px){
+ #pedidos .pl-tabela thead{display:none}
+ #pedidos .pl-tabela,#pedidos .pl-tabela tbody,#pedidos .pl-tabela tr,#pedidos .pl-tabela td{display:block;width:100%}
+ #pedidos .pl-tabela tr{border:1px solid #dce7e9;border-radius:14px;margin:12px;width:auto;background:#fff;padding:6px 0}
+ #pedidos .pl-tabela td{border:0;padding:6px 14px}
+ #pedidos .pl-acoes{justify-content:flex-start;flex-wrap:wrap}
+ #pedidos .pl-toolbar .pl-count{margin-left:0}
+}
+/* ===== Diálogo do PDF ===== */
+#tdmPdfDlg{position:fixed;inset:0;z-index:2147483250;background:#08262bb3;display:none;align-items:center;justify-content:center;padding:16px}
+#tdmPdfDlg.open{display:flex}
+#tdmPdfDlg .pd-box{background:#fff;border-radius:18px;width:min(620px,100%);max-height:92vh;overflow:auto;box-shadow:0 24px 70px #0005;color:#163036}
+#tdmPdfDlg .pd-ok{background:#e7f6ec;color:#166534;font-weight:800;padding:12px 20px;border-radius:18px 18px 0 0;border-bottom:1px solid #c6e6d0}
+#tdmPdfDlg .pd-top{padding:18px 20px 6px}
+#tdmPdfDlg .pd-top h3{margin:0;font-size:19px;color:#0b4249}
+#tdmPdfDlg .pd-top p{margin:4px 0 0;color:#667b80;font-size:13px}
+#tdmPdfDlg .pd-body{padding:8px 20px 6px}
+#tdmPdfDlg .pd-label{font-size:11px;font-weight:800;color:#667b80;text-transform:uppercase;letter-spacing:.3px;margin:12px 0 8px}
+#tdmPdfDlg .pd-op{display:flex;gap:12px;align-items:flex-start;border:1.5px solid #d9e3e5;border-radius:13px;padding:11px 13px;margin-bottom:8px;cursor:pointer}
+#tdmPdfDlg .pd-op:has(input:checked){border-color:#0f5d66;background:#f1f8f8;box-shadow:0 0 0 3px #0f5d6614}
+#tdmPdfDlg .pd-op input{margin-top:3px;accent-color:#0f5d66}
+#tdmPdfDlg .pd-op b{display:block;font-size:14px}
+#tdmPdfDlg .pd-op small{display:block;color:#667b80;font-size:12px;margin-top:2px;line-height:1.35}
+#tdmPdfDlg .pd-orient{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#tdmPdfDlg .pd-orient .pd-op{align-items:center}
+#tdmPdfDlg .pd-ico{flex:none;border:2px solid #0f5d66;border-radius:3px;background:#fff}
+#tdmPdfDlg .pd-ico.r{width:16px;height:22px}#tdmPdfDlg .pd-ico.p{width:22px;height:16px}
+#tdmPdfDlg .pd-chk{display:flex;gap:8px;align-items:center;font-size:14px;margin:12px 0 4px}
+#tdmPdfDlg .pd-dica{font-size:12px;color:#667b80;margin:8px 0 0}
+#tdmPdfDlg .pd-foot{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;padding:14px 20px 18px;border-top:1px solid #e3ecee;margin-top:12px}
+#tdmPdfDlg .pd-foot button{padding:11px 16px}
+</style>
+<div id="tdmPdfDlg" role="dialog" aria-modal="true" aria-labelledby="pdTitulo"><div class="pd-box">
+ <div class="pd-ok" id="pdOk" hidden></div>
+ <div class="pd-top"><h3 id="pdTitulo">Gerar PDF do pedido</h3><p id="pdSub"></p></div>
+ <div class="pd-body">
+  <div class="pd-label">Modelo do documento</div>
+  <label class="pd-op"><input type="radio" name="pdModelo" value="cliente" checked><span><b>📄 Orçamento / pedido para o cliente</b><small>Portas, componentes, valor total, condições de pagamento, observações e assinaturas. Sem custos internos.</small></span></label>
+  <label class="pd-op"><input type="radio" name="pdModelo" value="completo"><span><b>📋 Relatório completo (uso interno)</b><small>Tudo do pedido com valores: componentes, cubagem, instalação, mão de obra, custos, formação do preço, previsto × lançado e parcelas.</small></span></label>
+  <label class="pd-op"><input type="radio" name="pdModelo" value="fabrica"><span><b>🏭 Ordem de produção (fábrica)</b><small>Medidas, componentes, cubagem e fotos para a produção. Sem nenhum valor.</small></span></label>
+  <div class="pd-label">Orientação da página</div>
+  <div class="pd-orient">
+   <label class="pd-op"><input type="radio" name="pdOrient" value="retrato" checked><i class="pd-ico r"></i><span><b>Retrato</b><small>A4 em pé</small></span></label>
+   <label class="pd-op"><input type="radio" name="pdOrient" value="paisagem"><i class="pd-ico p"></i><span><b>Paisagem</b><small>A4 deitado</small></span></label>
+  </div>
+  <label class="pd-chk"><input type="checkbox" id="pdFotos" checked> Incluir as fotos da medida em loco</label>
+  <p class="pd-dica">Na janela que abrir, escolha <b>Salvar como PDF</b> (ou a impressora). Para sair com as cores do cabeçalho, deixe marcado <b>Gráficos de plano de fundo</b> em “Mais configurações”.</p>
+ </div>
+ <div class="pd-foot"><button type="button" class="secondary" data-pd="fechar">Fechar</button><button type="button" class="secondary" data-pd="novo" id="pdNovo" hidden>＋ Novo pedido</button><button type="button" class="primary" data-pd="gerar">📄 Gerar PDF</button></div>
+</div></div>
+<script id="tdm-v197-pedidos-pdf">
+/* TDM v197 — Pedidos salvos profissional + PDF do pedido (retrato/paisagem) com cabeçalho e rodapé da empresa */
+(function(){
+'use strict';
+var $=function(id){return document.getElementById(id)};
+var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+var R=function(v){return new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(Number(v)||0)};
+var N=function(v){if(typeof v==='number')return isFinite(v)?v:0;var s=String(v==null?'':v).replace(/[^\d,.-]/g,'');if(s.indexOf(',')>=0)s=s.replace(/\./g,'').replace(',','.');var n=Number(s);return isFinite(n)?n:0};
+var dataBR=function(v){v=String(v||'').slice(0,10);return /^\d{4}-\d{2}-\d{2}$/.test(v)?v.split('-').reverse().join('/'):''};
+var EMPRESA={nome:'TDM Portas e Cabanas',cnpj:'25.999.603/0001-70',endereco:'Rua Tifa Paes, 820 — São Pedro Velho',cidade:'Rodeio/SC',cep:'89136-000'};
+var LOGO=(function(){var l=document.querySelector('link[rel="icon"]');return l?l.href:''})();
+var PED_KEY='tdm_pedidos_completos';
+function lerPedidos(){try{var a=JSON.parse(localStorage.getItem(PED_KEY)||'[]');return Array.isArray(a)?a:[]}catch(e){return []}}
+
+/* ---------- Situação do pedido ---------- */
+var STATUS=[['Orçamento','orcamento'],['Aprovado','aprovado'],['Em produção','producao'],['Em instalação','instalacao'],['Concluído','concluido'],['Cancelado','cancelado']];
+function statusDe(p){var s=p&&p.status;if(!s||s==='Salvo'||s==='undefined')return 'Orçamento';return s}
+function statusClasse(s){var f=STATUS.find(function(x){return x[0]===s});return 'st-'+(f?f[1]:'orcamento')}
+function valorPedido(p){return N(p.formacaoVenda&&p.formacaoVenda.valorVenda)||N(p.financeiro&&p.financeiro.total)}
+function recebidoPedido(p){return (p.pagamentos||[]).reduce(function(s,x){var r=N(x.recebido);if(!r&&x.status==='Recebido')r=N(x.valor);return s+r},0)}
+
+/* ---------- Lista de pedidos ---------- */
+renderLista=function(){
+  var host=$('lista');if(!host)return;
+  var lista=lerPedidos();try{pedidos=lista}catch(e){}
+  var q=(($('buscaPedidos')||{}).value||'').toLowerCase().trim(),fs=($('plFiltroStatus')||{}).value||'',fm=($('plFiltroMes')||{}).value||'';
+  var editNum=window.tdmNumeroEmEdicao?tdmNumeroEmEdicao():'';
+  var linhas=lista.map(function(p,i){return {p:p||{},i:i}}).filter(function(x){
+    var p=x.p;if(q&&![p.numero,p.cliente,p.cidadeCliente,p.cidade,p.telefone,p.documento].some(function(v){return String(v||'').toLowerCase().indexOf(q)>=0}))return false;
+    if(fs&&statusDe(p)!==fs)return false;
+    if(fm&&String(p.dataPedido||p.data||p.salvoEm||'').slice(0,7)!==fm)return false;return true;
+  }).reverse();
+  // indicadores (consideram os filtros; cancelados não entram nos valores)
+  var ativos=linhas.filter(function(x){return statusDe(x.p)!=='Cancelado'});
+  var tot=ativos.reduce(function(s,x){return s+valorPedido(x.p)},0),rec=ativos.reduce(function(s,x){return s+recebidoPedido(x.p)},0);
+  var k=$('plKpis');if(k)k.innerHTML=
+    '<div class="pl-kpi"><span>Pedidos</span><b>'+linhas.length+'</b><small>'+(lista.length!==linhas.length?'de '+lista.length+' no total':'cadastrados')+'</small></div>'+
+    '<div class="pl-kpi ouro"><span>Valor vendido</span><b>'+R(tot)+'</b><small>sem os cancelados</small></div>'+
+    '<div class="pl-kpi verde"><span>Recebido</span><b>'+R(rec)+'</b><small>'+(tot?Math.round(rec/tot*100)+'% do vendido':'—')+'</small></div>'+
+    '<div class="pl-kpi laranja"><span>A receber</span><b>'+R(Math.max(0,tot-rec))+'</b><small>parcelas em aberto</small></div>';
+  var c=$('contagemPedidos');if(c)c.textContent=linhas.length+(linhas.length===1?' pedido':' pedidos');
+  if(!linhas.length){host.innerHTML='<div class="pl-vazio"><b>'+(lista.length?'Nenhum pedido encontrado':'Nenhum pedido salvo ainda')+'</b>'+(lista.length?'Ajuste a busca ou os filtros.':'Crie um pedido em <b>Criar Pedido</b> e clique em <b>Salvar pedido</b>.')+'</div>';return}
+  host.innerHTML='<table class="pl-tabela"><thead><tr><th>Pedido</th><th>Cliente</th><th>Portas</th><th>Valor</th><th>Situação</th><th style="text-align:right">Ações</th></tr></thead><tbody>'+linhas.map(function(x){
+    var p=x.p,v=valorPedido(p),r=recebidoPedido(p),st=statusDe(p),ed=editNum&&String(editNum)===String(p.numero),pc=v?Math.min(100,Math.round(r/v*100)):0;
+    return '<tr'+(ed?' class="pl-editando"':'')+'>'+
+      '<td class="pl-num"><b>'+esc(p.numero||'—')+'</b><small>'+(dataBR(p.dataPedido||p.data||p.salvoEm)||'sem data')+(ed?' · em edição':'')+'</small></td>'+
+      '<td class="pl-cli"><b>'+esc(p.cliente||'—')+'</b><small>'+esc([p.telefone,p.cidadeCliente||p.cidade].filter(Boolean).join(' · '))+'</small></td>'+
+      '<td>'+((p.itens||[]).length)+'</td>'+
+      '<td class="pl-valor"><b>'+(v?R(v):'—')+'</b>'+(v?'<div class="pl-bar"><i style="width:'+pc+'%"></i></div><small>Recebido '+R(r)+' ('+pc+'%)</small>':'')+'</td>'+
+      '<td><select class="pl-status '+statusClasse(st)+'" data-i="'+x.i+'" aria-label="Situação do pedido">'+STATUS.map(function(s){return '<option'+(s[0]===st?' selected':'')+'>'+s[0]+'</option>'}).join('')+'</select></td>'+
+      '<td><div class="pl-acoes"><button type="button" class="primary" data-a="editar" data-i="'+x.i+'">✏️ Editar</button><button type="button" class="pl-pdf" data-a="pdf" data-i="'+x.i+'">📄 PDF</button><button type="button" class="danger" data-a="excluir" data-i="'+x.i+'">🗑 Excluir</button></div></td></tr>';
+  }).join('')+'</tbody></table>';
+};
+(function ligarLista(){
+  var host=$('lista');if(!host)return;
+  host.addEventListener('click',function(e){var b=e.target.closest('[data-a]');if(!b)return;var i=Number(b.getAttribute('data-i')),a=b.getAttribute('data-a');
+    if(a==='editar')tdmEditarPedido(i);else if(a==='excluir')tdmExcluirPedido(i);else if(a==='pdf'){var p=lerPedidos()[i];if(p)abrirPDF(p,false)}});
+  host.addEventListener('change',function(e){var s=e.target.closest('.pl-status');if(!s)return;var lista=lerPedidos(),i=Number(s.getAttribute('data-i'));if(!lista[i])return;lista[i].status=s.value;lista[i].atualizadoEm=new Date().toISOString();
+    try{localStorage.setItem(PED_KEY,JSON.stringify(lista))}catch(err){alert('Não foi possível salvar a situação.');return}renderLista()});
+  ['plFiltroStatus','plFiltroMes'].forEach(function(id){var el=$(id);if(el)el.addEventListener('change',renderLista)});
+  var lim=$('plLimpar');if(lim)lim.onclick=function(){$('buscaPedidos').value='';$('plFiltroStatus').value='';$('plFiltroMes').value='';renderLista()};
+  var fs=$('plFiltroStatus');if(fs&&fs.options.length<2)fs.innerHTML='<option value="">Todas as situações</option>'+STATUS.map(function(s){return '<option>'+s[0]+'</option>'}).join('');
+})();
+
+/* ---------- Diálogo do PDF ---------- */
+var pdPedido=null;
+function preferencia(){try{return JSON.parse(localStorage.getItem('tdm_pdf_pref')||'{}')}catch(e){return {}}}
+function abrirPDF(p,aposSalvar){
+  pdPedido=p;var pref=preferencia();
+  $('pdOk').hidden=!aposSalvar;$('pdOk').textContent=aposSalvar?'✅ Pedido '+(p.numero||'')+' salvo com sucesso.':'';
+  $('pdNovo').hidden=!aposSalvar;
+  $('pdTitulo').textContent=aposSalvar?'Deseja gerar o PDF agora?':'Gerar PDF do pedido '+(p.numero||'');
+  $('pdSub').textContent=[p.numero,p.cliente,valorPedido(p)?R(valorPedido(p)):''].filter(Boolean).join(' · ');
+  var m=document.querySelector('input[name=pdModelo][value="'+(pref.modelo||'cliente')+'"]');if(m)m.checked=true;
+  var o=document.querySelector('input[name=pdOrient][value="'+(pref.orient||'retrato')+'"]');if(o)o.checked=true;
+  $('pdFotos').checked=pref.fotos!==false;
+  $('tdmPdfDlg').classList.add('open');
+}
+function fecharPDF(){$('tdmPdfDlg').classList.remove('open');pdPedido=null}
+$('tdmPdfDlg').addEventListener('click',function(e){
+  if(e.target===this)return fecharPDF();
+  var b=e.target.closest('[data-pd]');if(!b)return;var a=b.getAttribute('data-pd');
+  if(a==='fechar')fecharPDF();
+  else if(a==='novo'){fecharPDF();tdmNovoPedido(false);go('novo');window.scrollTo({top:0})}
+  else if(a==='gerar'&&pdPedido){
+    var op={modelo:(document.querySelector('input[name=pdModelo]:checked')||{}).value||'cliente',orient:(document.querySelector('input[name=pdOrient]:checked')||{}).value||'retrato',fotos:$('pdFotos').checked};
+    try{localStorage.setItem('tdm_pdf_pref',JSON.stringify(op))}catch(err){}
+    imprimir(montarDocumento(pdPedido,op),'Pedido '+(pdPedido.numero||'')+(pdPedido.cliente?' - '+pdPedido.cliente:''));
+  }
+});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&$('tdmPdfDlg').classList.contains('open'))fecharPDF()});
+window.tdmAbrirPDF=abrirPDF;
+window.tdmPosSalvar=function(p){abrirPDF(p,true)};
+// Botão "Gerar pedido / PDF" da tela Financeiro usa o mesmo gerador, com o que está na tela.
+abrirOpcoesPedidoPDF=function(){if(!window.tdmColetarPedido)return;var p=tdmColetarPedido();if(!p.cliente&&!confirm('O pedido ainda não tem cliente. Gerar o PDF assim mesmo?'))return;abrirPDF(p,false)};
+
+/* ---------- Montagem do documento ---------- */
+function compLinhas(c,correr){
+  var L=(typeof compCfg==='function'?compCfg().labels:{})||{},out=[];
+  var med=function(v){return v?String(v).replace('.',',')+' cm':''};var j=function(){return [].filter.call(arguments,Boolean).join(' · ')};
+  var add=function(nome,spec,qtd,cents){cents=Number(cents)||0;if(!spec&&!cents)return;out.push({nome:nome,spec:spec||'—',qtd:Number(qtd)||1,unit:cents/100})};
+  c=c||{};
+  add(L.folha||'Folha de porta',j(c.folhaModelo,med(c.folhaMedida)),c.folhaQtd,c.folhaValor);
+  add(L.batente||'Batente',j(c.batenteModelo,med(c.batenteMedida)),c.batenteQtd,c.batenteValor);
+  add(L.vista||'Vista',j(c.vistaModelo,med(c.vistaMedida)),c.vistaQtd,c.vistaValor);
+  add(L.fechadura||'Fechadura',j(c.fechaduraModelo,c.fechaduraCor),c.fechaduraQtd,c.fechaduraValor);
+  add(L.dobradicas||'Dobradiças',j(c.dobradicaModelo,c.dobradicaCor),c.dobradicaQtd,c.dobradicaValor);
+  add(L.ferrolho||'Ferrolho',j(c.ferrolhoModelo,c.ferrolhoCor),c.ferrolhoQtd,c.ferrolhoValor);
+  add(L.grades||'Grades',j(c.gradesModelo,c.gradesCor),c.gradesQtd,c.gradesValor);
+  if(correr){
+    add('Trilho',j(c.trilhoModelo,med(c.trilhoMedida)),c.trilhoQtd,c.trilhoValor);
+    (c.trilhosExtras||[]).forEach(function(t,i){add('Trilho adicional '+(i+2),med(t.medida),t.qtd,t.valor)});
+    add('Roldana',j(c.roldanaTipo,c.roldanaCor),c.roldanaQtd,c.roldanaValor);
+  }
+  return out;
+}
+function secao(titulo,html){return html?'<section class="sec"><h2>'+titulo+'</h2>'+html+'</section>':''}
+function campos(pares){var h=pares.filter(function(x){return x[1]!==''&&x[1]!=null}).map(function(x){return '<div class="cp'+(x[2]?' larg':'')+'"><span>'+esc(x[0])+'</span><b>'+esc(x[1])+'</b></div>'}).join('');return h?'<div class="campos">'+h+'</div>':''}
+function nomeColab(k){try{var d=normalizeLaborData();return (d[k]&&d[k].nome)||k}catch(e){return k}}
+function hm(min){min=Math.round(Number(min)||0);return Math.floor(min/60)+'h'+String(min%60).padStart(2,'0')}
+function montarDocumento(p,op){
+  var modelo=op.modelo,comValores=modelo==='completo',semValores=modelo==='fabrica',paisagem=op.orient==='paisagem';
+  var titulos={cliente:'Orçamento / Pedido',completo:'Relatório completo do pedido',fabrica:'Ordem de produção'};
+  var agora=new Date(),emitido=agora.toLocaleDateString('pt-BR')+' '+agora.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+  var venda=valorPedido(p),corpo='';
+  // 1. Cliente e pedido
+  var endereco=[p.ruaCliente,p.numeroCliente?'nº '+p.numeroCliente:'',p.bairroCliente].filter(Boolean).join(', ');
+  var cli=semValores?[['Cliente',p.cliente||'—',1],['Telefone',p.telefone||''],['Cidade',p.cidadeCliente||p.cidade||''],['Endereço da obra',endereco,1]]
+    :[['Cliente',p.cliente||'—',1],['CPF / CNPJ',p.documento||''],['Telefone / WhatsApp',p.telefone||''],['E-mail',p.email||''],['Cidade',p.cidadeCliente||p.cidade||''],['Endereço',endereco,1]];
+  var ped=[['Nº do pedido',p.numero||''],['Data do pedido',dataBR(p.dataPedido||p.data)],['Previsão de entrega',dataBR(p.previsaoEntrega)||dataBR(p.previsao)]];
+  if(semValores)ped.push(['Prioridade',p.prioridade||''],['Equipe',p.equipe||'']);
+  if(modelo==='completo')ped.push(['Situação',statusDe(p)]);
+  corpo+='<div class="duas">'+secao('Dados do cliente',campos(cli))+secao('Dados do pedido',campos(ped))+'</div>';
+  // 2. Portas, medidas e componentes
+  var itens=p.itens||[],comps=p.componentes||{},cubs=p.cubagem||{},totalComp=0,totalMadeira=0;
+  var portas=itens.map(function(it,i){
+    var code=it.codigo||('P'+String(i+1).padStart(2,'0')),correr=it.tipoPorta==='Porta de correr',ls=compLinhas(comps[code],correr);
+    var desc=[it.tipoPorta,it.modeloPorta,correr&&it.quantidadeFolhas?it.quantidadeFolhas+' folha(s)':'',it.ladoAbertura?'Lado: '+it.ladoAbertura:'',it.sentidoAbertura?'Sentido: '+it.sentidoAbertura:''].filter(Boolean).join(' · ');
+    var vao=[it.larguraVao?'Largura '+String(it.larguraVao).replace('.',',')+' cm':'',it.alturaVao?'Altura '+String(it.alturaVao).replace('.',',')+' cm':'',it.batenteVao?'Batente '+String(it.batenteVao).replace('.',',')+' cm':''].filter(Boolean).join(' · ');
+    var sub=0,tab='';
+    if(ls.length){
+      tab='<table class="t"><thead><tr><th>Componente</th><th>Especificação</th><th class="c">Qtd.</th>'+(comValores?'<th class="r">Valor unit.</th><th class="r">Subtotal</th>':'')+'</tr></thead><tbody>'+
+        ls.map(function(l){var s=l.unit*l.qtd;sub+=s;return '<tr><td>'+esc(l.nome)+'</td><td>'+esc(l.spec)+'</td><td class="c">'+l.qtd+'</td>'+(comValores?'<td class="r">'+R(l.unit)+'</td><td class="r">'+R(s)+'</td>':'')+'</tr>'}).join('')+
+        '</tbody>'+(comValores?'<tfoot><tr><td colspan="4">Subtotal dos componentes — '+code+'</td><td class="r">'+R(sub)+'</td></tr></tfoot>':'')+'</table>';
+    }
+    totalComp+=sub;
+    var cub='',st=cubs[code];
+    {
+      var rows=(st&&st.rows||[]).filter(function(r){return N(r.comprimento)&&N(r.largura)});
+      if(rows.length){var tv=0,tval=0;
+        cub='<div class="sub">Cubagem da madeira — '+esc(st.wood==='tauri'?'Tauri':'Eucalipto')+'</div><table class="t"><thead><tr><th>Categoria</th><th class="r">Comprimento</th><th class="r">Largura</th><th class="c">Qtd.</th><th class="r">Volume</th>'+(comValores?'<th class="r">Valor</th>':'')+'</tr></thead><tbody>'+
+        rows.map(function(r){var x=rowCubeValue(st,r);tv+=x.vol;tval+=x.val;return '<tr><td>'+esc(r.categoria)+'</td><td class="r">'+String(r.comprimento).replace('.',',')+' cm</td><td class="r">'+String(r.largura).replace('.',',')+' cm</td><td class="c">'+x.qtd+'</td><td class="r">'+x.vol.toLocaleString('pt-BR',{minimumFractionDigits:4,maximumFractionDigits:4})+' m³</td>'+(comValores?'<td class="r">'+R(x.val)+'</td>':'')+'</tr>'}).join('')+
+        '</tbody><tfoot><tr><td colspan="4">Total da cubagem</td><td class="r">'+tv.toLocaleString('pt-BR',{minimumFractionDigits:4,maximumFractionDigits:4})+' m³</td>'+(comValores?'<td class="r">'+R(tval)+'</td>':'')+'</tr></tfoot></table>';
+        if(modelo==='cliente')cub='';totalMadeira+=tval;}
+    }
+    var obs=[it.observacaoCorrer,it.observacaoMedidas].filter(Boolean).map(esc).join('<br>');
+    var fotos=op.fotos?(it.fotos||[]):[];
+    return '<div class="porta"><div class="porta-h"><b>'+esc(code)+'</b><span>'+esc(desc||'Porta')+'</span></div>'+
+      (vao?'<div class="vao"><span>Medidas do vão:</span> '+esc(vao)+'</div>':'')+tab+cub+
+      (obs?'<div class="obs"><span>Observações:</span> '+obs+'</div>':'')+
+      (fotos.length?'<div class="fotos">'+fotos.map(function(f){return '<img src="'+f+'">'}).join('')+'</div>':'')+'</div>';
+  }).join('');
+  corpo+=secao(modelo==='fabrica'?'Portas para produção':'Portas e componentes',portas||'<p class="vazio">Nenhuma porta informada.</p>');
+  // 3. Interno: instalação, mão de obra, custos
+  if(comValores){
+    var gg=(p.gastosGeraisInstalacao&&p.gastosGeraisInstalacao.itens||[]).filter(function(x){return x.descricao||N(x.valor)});
+    var catNome={combustivel:'Combustível',alimentacao:'Alimentação',frete:'Frete',terceirizada:'Mão de obra terceirizada',outros:'Materiais e outros'};
+    if(gg.length)corpo+=secao('Gastos com instalação','<table class="t"><thead><tr><th>Descrição</th><th>Categoria</th><th class="r">Valor</th></tr></thead><tbody>'+gg.map(function(x){return '<tr><td>'+esc(x.descricao||'—')+'</td><td>'+esc(catNome[x.categoria]||x.categoria)+'</td><td class="r">'+R(x.valor)+'</td></tr>'}).join('')+'</tbody><tfoot><tr><td colspan="2">Total</td><td class="r">'+R(gg.reduce(function(s,x){return s+N(x.valor)},0))+'</td></tr></tfoot></table>');
+    var dias=(p.gastosInstalacao&&p.gastosInstalacao.dias||[]).filter(function(d){return (d.funcionarios||[]).length});
+    if(dias.length)corpo+=secao('Mão de obra da obra','<table class="t"><thead><tr><th>Dia</th><th>Equipe</th><th class="r">Horas normais</th><th class="r">Horas extras</th><th class="r">Deslocamento</th><th class="r">Custo</th></tr></thead><tbody>'+dias.map(function(d){var c=(d.funcionarios||[]).reduce(function(s,f){return s+N(f.custo)},0),t=d.trabalho||{},ds=d.deslocamento||{};return '<tr><td>'+(dataBR(d.data)||'Dia '+(d.dia||''))+'</td><td>'+esc((d.funcionarios||[]).map(function(f){return nomeColab(f.funcionario)}).join(', '))+'</td><td class="r">'+hm(t.horasNormaisMinutos)+'</td><td class="r">'+hm(t.horasExtrasMinutos)+'</td><td class="r">'+hm(ds.totalMinutos)+'</td><td class="r">'+R(c)+'</td></tr>'}).join('')+'</tbody><tfoot><tr><td colspan="5">Total</td><td class="r">'+R(N(p.custos&&p.custos.maoObra))+'</td></tr></tfoot></table>');
+    var moi=(p.maoObraInterna||[]).filter(function(x){return x.func||N(x.custo)});
+    if(moi.length)corpo+=secao('Mão de obra interna (produção)','<table class="t"><thead><tr><th>Dia</th><th>Colaborador</th><th>Período</th><th>Atividade</th><th class="r">Horas</th><th class="r">Custo</th></tr></thead><tbody>'+moi.map(function(x){var p2=function(n){return String(n||0).padStart(2,'0')};return '<tr><td>'+dataBR(x.data)+'</td><td>'+esc(nomeColab(x.func))+'</td><td>'+p2(x.hIni)+':'+p2(x.mIni)+' – '+p2(x.hFim)+':'+p2(x.mFim)+(x.intervalo?' (int. '+x.intervalo+' min)':'')+'</td><td>'+esc(x.descricao||'')+'</td><td class="r">'+hm(N(x.minutosNormais)+N(x.minutosExtras))+'</td><td class="r">'+R(x.custo)+'</td></tr>'}).join('')+'</tbody><tfoot><tr><td colspan="5">Total</td><td class="r">'+R(moi.reduce(function(s,x){return s+N(x.custo)},0))+'</td></tr></tfoot></table>');
+    var cu=p.custos||{},linhasC=[['Componentes',cu.componentes],['Madeira / cubagem',cu.madeira],['Mão de obra da obra',cu.maoObra],['Mão de obra interna',cu.maoObraInterna],['Combustível',cu.combustivel],['Alimentação',cu.alimentacao],['Frete',cu.frete],['Mão de obra terceirizada',cu.terceirizada],['Materiais e outros',cu.materiais]].filter(function(x){return N(x[1])});
+    var fv=p.formacaoVenda||{},custoT=N(cu.total)||linhasC.reduce(function(s,x){return s+N(x[1])},0),imp=venda*N(fv.impostoPct)/100,lucro=N(fv.lucro)||(venda-custoT-N(fv.outros)-imp);
+    corpo+='<div class="duas">'+secao('Resumo de custos','<table class="t"><tbody>'+linhasC.map(function(x){return '<tr><td>'+x[0]+'</td><td class="r">'+R(x[1])+'</td></tr>'}).join('')+'</tbody><tfoot><tr><td>Custo total lançado</td><td class="r">'+R(custoT)+'</td></tr></tfoot></table>')+
+      secao('Formação do preço','<table class="t"><tbody><tr><td>Custo total lançado</td><td class="r">'+R(custoT)+'</td></tr>'+(N(fv.outros)?'<tr><td>Acréscimos manuais</td><td class="r">'+R(fv.outros)+'</td></tr>':'')+'<tr><td>Margem desejada</td><td class="r">'+N(fv.margemPct).toLocaleString('pt-BR',{maximumFractionDigits:2})+'%</td></tr><tr><td>Impostos ('+N(fv.impostoPct).toLocaleString('pt-BR',{maximumFractionDigits:2})+'%)</td><td class="r">'+R(imp)+'</td></tr><tr><td>Lucro estimado</td><td class="r">'+R(lucro)+'</td></tr></tbody><tfoot><tr><td>Preço de venda</td><td class="r">'+R(venda)+'</td></tr></tfoot></table>')+'</div>';
+    var fx=null;try{fx=JSON.parse(localStorage.getItem('tdm_orcamento_fechado_v140_'+p.numero)||'null')}catch(e){}
+    var prev=(fx&&fx.categorias)||null,cp=p.custosPrevistos||{};
+    var cats=[['componentes','Componentes','componentes'],['madeira','Madeira / cubagem','madeira'],['maoObra','Mão de obra da obra','maoObra'],['interna','Mão de obra interna','maoObraInterna'],['combustivel','Combustível','combustivel'],['alimentacao','Alimentação','alimentacao'],['frete','Frete','frete'],['terceirizada','Mão de obra terceirizada','terceirizada'],['outros','Materiais e outros','materiais']];
+    var temPrev=prev||Object.keys(cp).length;
+    if(temPrev){var tp=0,tr=0;corpo+=secao('Orçamento previsto × lançado'+(fx&&fx.salvoEm?' <small>(fixado em '+new Date(fx.salvoEm).toLocaleDateString('pt-BR')+')</small>':''),'<table class="t"><thead><tr><th>Custo</th><th class="r">Previsto</th><th class="r">Lançado</th><th class="r">Diferença</th></tr></thead><tbody>'+cats.map(function(c){var pv=prev?N(prev[c[0]]):(c[0]==='componentes'||c[0]==='madeira'?N(cu[c[2]]):N(cp[c[0]])),rl=N(cu[c[2]]);if(!pv&&!rl)return '';tp+=pv;tr+=rl;var d=rl-pv;return '<tr><td>'+c[1]+'</td><td class="r">'+R(pv)+'</td><td class="r">'+R(rl)+'</td><td class="r '+(d>0.005?'neg':'')+'">'+(d>0?'+':'')+R(d)+'</td></tr>'}).join('')+'</tbody><tfoot><tr><td>Total</td><td class="r">'+R(tp)+'</td><td class="r">'+R(tr)+'</td><td class="r">'+((tr-tp)>0?'+':'')+R(tr-tp)+'</td></tr></tfoot></table>')}
+  }
+  // 4. Valor e pagamento
+  if(!semValores){
+    corpo+='<div class="total"><span>Valor total do pedido</span><b>'+R(venda)+'</b></div>';
+    var pg=(p.pagamentos||[]).filter(function(x){return N(x.valor)});
+    if(pg.length)corpo+=secao('Condições de pagamento','<table class="t"><thead><tr><th>Parcela</th><th>Vencimento</th><th>Forma de pagamento</th><th class="r">Valor</th>'+(comValores?'<th class="r">Recebido</th>':'')+'<th>Situação</th></tr></thead><tbody>'+pg.map(function(x,i){return '<tr><td>'+esc(x.titulo||(x.tipo==='entrada'?'Entrada':'Parcela '+(i+1)))+'</td><td>'+(dataBR(x.vencimento)||'—')+'</td><td>'+esc(x.metodo||'—')+'</td><td class="r">'+R(x.valor)+'</td>'+(comValores?'<td class="r">'+R(N(x.recebido)||(x.status==='Recebido'?N(x.valor):0))+'</td>':'')+'<td>'+esc(x.status||'—')+'</td></tr>'}).join('')+'</tbody></table>'+(p.pagamentoObs?'<div class="obs"><span>Condição comercial:</span> '+esc(p.pagamentoObs)+'</div>':''));
+    else if(p.pagamentoObs)corpo+=secao('Condições de pagamento','<div class="obs">'+esc(p.pagamentoObs)+'</div>');
+  }
+  // 5. Observações
+  var obsL=[];
+  if(p.obsCliente&&modelo!=='fabrica')obsL.push(esc(p.obsCliente).replace(/\n/g,'<br>'));
+  if(p.obsGeral&&modelo!=='cliente')obsL.push(esc(p.obsGeral).replace(/\n/g,'<br>'));
+  if(obsL.length)corpo+=secao('Observações','<div class="obs">'+obsL.join('<br><br>')+'</div>');
+  // 6. Assinaturas
+  if(modelo==='cliente')corpo+='<div class="assin"><div><i></i>'+esc(p.cliente||'Cliente')+'<small>Cliente · CPF/CNPJ '+esc(p.documento||'')+'</small></div><div><i></i>'+EMPRESA.nome+'<small>CNPJ '+EMPRESA.cnpj+'</small></div></div><p class="aceite">Declaro estar de acordo com os itens, valores e condições deste '+(p.numero?'pedido nº '+esc(p.numero):'pedido')+'.&nbsp;&nbsp; Local e data: ______________________, ____/____/______</p>';
+  if(modelo==='fabrica')corpo+='<div class="assin"><div><i></i>Responsável pela produção<small>Data: ____/____/______</small></div><div><i></i>Conferência / qualidade<small>Data: ____/____/______</small></div></div>';
+
+  var css='@page{size:A4 '+(paisagem?'landscape':'portrait')+';margin:9mm 10mm 11mm}@page{@bottom-right{content:"Página " counter(page) " de " counter(pages);font:8pt Arial,sans-serif;color:#6b7c80}}'+
+  '*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}html,body{margin:0;padding:0}body{font:9.5pt/1.4 Arial,Helvetica,sans-serif;color:#1d3236}'+
+  '.cab{position:fixed;top:0;left:0;right:0;height:25mm;background:#1b2a22;color:#fff;border-radius:3mm;display:flex;align-items:center;gap:4mm;padding:0 5mm;border-bottom:1.2mm solid #c9a36a}'+
+  '.cab img{width:17mm;height:17mm;border-radius:2mm;flex:none}.cab .emp{flex:1;min-width:0}.cab .emp b{display:block;font-size:14pt;letter-spacing:.3px;color:#fff}.cab .emp small{display:block;font-size:7.5pt;color:#d8cfbf;line-height:1.45}'+
+  '.cab .doc{text-align:right;flex:none}.cab .doc span{display:block;font-size:7.5pt;color:#c9a36a;text-transform:uppercase;letter-spacing:1.2px;font-weight:700}.cab .doc b{display:block;font-size:15pt;color:#fff;margin:.5mm 0}.cab .doc small{font-size:7.5pt;color:#d8cfbf}'+
+  '.rod{position:fixed;bottom:0;left:0;right:0;height:9mm;border-top:.4mm solid #c9a36a;display:flex;justify-content:space-between;align-items:center;font-size:7.3pt;color:#5d7075;padding-right:24mm}'+
+  '.rod span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-right:4mm}.rod b{color:#1b2a22}table.pag{width:100%;border-collapse:collapse}table.pag>thead td{height:29mm}table.pag>tfoot td{height:12mm}table.pag>tbody>tr>td{padding:0}'+
+  '.duas{display:grid;grid-template-columns:1fr 1fr;gap:4mm}.duas .sec{margin-top:4mm}'+
+  '.sec{margin-top:5mm;break-inside:auto}.sec h2{font-size:10.5pt;color:#0b4249;margin:0 0 2.2mm;padding:0 0 1.2mm 2.5mm;border-left:1.2mm solid #c9a36a;border-bottom:.3mm solid #dfe7e8;text-transform:uppercase;letter-spacing:.4px;break-after:avoid}.sec h2 small{text-transform:none;font-weight:400;color:#6b7c80}'+
+  '.campos{display:grid;grid-template-columns:1fr 1fr;gap:1.6mm 4mm}.cp{background:#f4f8f8;border-radius:1.6mm;padding:1.6mm 2.4mm;break-inside:avoid}.cp.larg{grid-column:1/-1}.cp span{display:block;font-size:7pt;color:#6b7c80;text-transform:uppercase;letter-spacing:.3px}.cp b{font-size:9.5pt;color:#163036}'+
+  '.porta{border:.3mm solid #d5e0e2;border-radius:2mm;margin:0 0 3.5mm;padding:2.6mm 3mm;break-inside:auto}.porta-h,.vao,.sub{break-after:avoid}.fotos,.obs{break-inside:avoid}.porta-h{display:flex;gap:3mm;align-items:baseline;margin-bottom:1.5mm}.porta-h b{background:#0f5d66;color:#fff;border-radius:1.4mm;padding:.6mm 2.2mm;font-size:9.5pt}.porta-h span{font-weight:700;color:#163036}'+
+  '.vao{margin:0 0 2mm;color:#163036}.vao span,.obs span{font-weight:700;color:#0b4249}.sub{font-weight:700;color:#0b4249;margin:2.6mm 0 1.2mm;font-size:9pt}'+
+  'table.t{width:100%;border-collapse:collapse;margin:1mm 0;font-size:8.8pt}table.t th{background:#eaf2f2;color:#0b4249;text-align:left;font-size:7.6pt;text-transform:uppercase;letter-spacing:.3px;padding:1.4mm 2mm}table.t td{padding:1.3mm 2mm;border-bottom:.25mm solid #e5ecec}table.t tbody tr:nth-child(even) td{background:#fafcfc}table.t tfoot td{font-weight:700;background:#f4f8f8;border-bottom:0}.r{text-align:right;white-space:nowrap}.c{text-align:center}table.t th.r{text-align:right}table.t th.c{text-align:center}.neg{color:#b23b3b}'+
+  'table.t thead{display:table-header-group}table.t tr{break-inside:avoid}'+
+  '.obs{margin-top:1.8mm;background:#fbf8f1;border-left:.8mm solid #c9a36a;padding:1.8mm 2.6mm;border-radius:0 1.5mm 1.5mm 0}'+
+  '.fotos{display:grid;grid-template-columns:repeat('+(paisagem?4:3)+',1fr);gap:2mm;margin-top:2mm}.fotos img{width:100%;height:'+(paisagem?'38mm':'42mm')+';object-fit:cover;border-radius:1.5mm;border:.25mm solid #d5e0e2}'+
+  '.total{display:flex;justify-content:space-between;align-items:center;margin-top:5mm;background:#1b2a22;color:#fff;border-radius:2mm;padding:3.2mm 5mm;break-inside:avoid;border-left:1.6mm solid #c9a36a}.total span{font-size:9pt;text-transform:uppercase;letter-spacing:1px;color:#e6dccb}.total b{font-size:16pt}'+
+  '.assin{display:grid;grid-template-columns:1fr 1fr;gap:14mm;margin-top:13mm;break-inside:avoid}.assin div{text-align:center;font-weight:700;color:#163036}.assin i{display:block;border-top:.3mm solid #1b2a22;margin-bottom:1.5mm}.assin small{display:block;font-weight:400;color:#6b7c80;font-size:7.8pt}'+
+  '.aceite{font-size:8pt;color:#5d7075;margin-top:5mm;text-align:center}.vazio{color:#6b7c80}';
+  var tituloDoc=titulos[modelo]||'Pedido';
+  return '<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>'+esc(tituloDoc+' '+(p.numero||'')+(p.cliente?' - '+p.cliente:''))+'</title><style>'+css+'</style></head><body>'+
+    '<header class="cab">'+(LOGO?'<img src="'+LOGO+'" alt="">':'')+'<div class="emp"><b>'+EMPRESA.nome+'</b><small>CNPJ '+EMPRESA.cnpj+'<br>'+EMPRESA.endereco+' · '+EMPRESA.cidade+' · CEP '+EMPRESA.cep+'</small></div><div class="doc"><span>'+esc(tituloDoc)+'</span><b>'+esc(p.numero||'')+'</b><small>Emitido em '+emitido+'</small></div></header>'+
+    '<footer class="rod"><span><b>'+EMPRESA.nome+'</b> · CNPJ '+EMPRESA.cnpj+' · Rua Tifa Paes, 820 · '+EMPRESA.cidade+(paisagem?' · CEP '+EMPRESA.cep:'')+'</span><span style="white-space:nowrap">'+esc(p.numero||'')+' · '+emitido+'</span></footer>'+
+    '<table class="pag"><thead><tr><td></td></tr></thead><tfoot><tr><td></td></tr></tfoot><tbody><tr><td>'+corpo+'</td></tr></tbody></table></body></html>';
+}
+window.tdmMontarPDF=montarDocumento;
+
+/* ---------- Impressão (Salvar como PDF) ---------- */
+function imprimir(html,titulo){
+  var toque=window.matchMedia&&matchMedia('(pointer:coarse)').matches;
+  if(toque){var w=window.open('','_blank');if(w){w.document.open();w.document.write(html.replace('</body>','<script>window.onload=function(){setTimeout(function(){window.print()},400)}<\/script></body>'));w.document.close();return}}
+  var old=$('tdmPdfFrame');if(old)old.remove();
+  var fr=document.createElement('iframe');fr.id='tdmPdfFrame';fr.setAttribute('aria-hidden','true');fr.style.cssText='position:fixed;right:0;bottom:0;width:1px;height:1px;border:0;opacity:0;pointer-events:none';
+  document.body.appendChild(fr);var d=fr.contentDocument;d.open();d.write(html);d.close();
+  var tituloOriginal=document.title;
+  var imgs=[].slice.call(d.images);
+  Promise.all(imgs.map(function(im){return im.complete?1:new Promise(function(ok){im.onload=im.onerror=ok})})).then(function(){
+    setTimeout(function(){document.title=titulo;try{fr.contentWindow.focus();fr.contentWindow.print()}catch(e){alert('Não foi possível abrir a impressão: '+e.message)}setTimeout(function(){document.title=tituloOriginal},1500)},150);
+  });
+}
+window.tdmImprimirHTML=imprimir;
+/* A caixa "Observações gerais para o PDF do cliente" ficava solta no fim de todas as telas: vai para a tela 9 do pedido. */
+(function(){var box=$('tdmObsGeralClienteBox'),og=$('obsGeral');if(!box||!og)return;var alvo=og.closest('.panel-body')||og.closest('.panel');if(alvo)alvo.appendChild(box);var sm=box.querySelector('small');if(sm)sm.textContent='Aparece no PDF do cliente e no relatório completo. Fica salva junto com o pedido.'})();
+renderLista();
 })();
 </script>
 
