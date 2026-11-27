@@ -329,8 +329,9 @@ body{background:linear-gradient(180deg,#edf3f4 0,#f7f9f9 42%,#eef3f4 100%);color
 <div class="panel" id="componentesPanel"><div style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap"><div><h3 style="margin-bottom:4px">3. Componentes / Orçamento</h3><div class="muted">Cada P possui seus componentes e valores. Portas de correr mostram trilho e roldanas automaticamente.</div></div></div><div id="componentes"></div><div class="component-grand"><span>Componentes:</span><b id="totalComponentes">R$ 0,00</b></div><div class="cubagem-total"><span>Madeira / Cubagem:</span><b id="totalCubagem">R$ 0,00</b></div></div><div hidden="" id="cubagemPanel"><div id="cubagem"></div></div>
 <div class="panel" id="gastosInstalacaoNovoPanel"><h3>5. Gastos com Instalação</h3><div class="install-expense-box"><div class="expense-head"><b>Lançamentos de gastos</b></div><div id="listaGastosInstalacao"></div><button class="primary" onclick="addGastoInstalacaoItem()" style="margin-top:12px" type="button">+ Adicionar</button><div class="install-expense-subtotal"><span>Total com combustível</span><b id="totalCombustivelInstalacao">R$ 0,00</b></div><div class="install-expense-subtotal"><span>Total com alimentação</span><b id="totalAlimentacaoInstalacao">R$ 0,00</b></div><div class="install-expense-subtotal"><span>Total com frete</span><b id="totalFreteInstalacao">R$ 0,00</b></div><div class="install-expense-subtotal"><span>Total com mão de obra terceirizada</span><b id="totalTerceirizadaInstalacao">R$ 0,00</b></div><div class="install-expense-subtotal"><span>Total com outros</span><b id="totalOutrosGastosInstalacao">R$ 0,00</b></div><div class="install-expense-grand"><span>Total gastos com instalação</span><b id="totalGastosGeraisInstalacao">R$ 0,00</b></div><div class="tdm-expense-details"><div class="field"><label>Filtrar demonstrativo de gastos</label><select id="filtroDetalhesGastos" onchange="renderDetalhesGastos()"><option value="todos">Todas as categorias</option><option value="combustivel">Combustível</option><option value="alimentacao">Alimentação</option><option value="frete">Frete</option><option value="terceirizada">Mão de obra terceirizada</option><option value="outros">Outros</option></select></div><button class="primary" id="botaoDetalhesGastos" onclick="toggleDetalhesGastos()" type="button">▼ Mostrar itens gastos</button><div hidden="" id="detalhesGastosConteudo"></div></div></div></div>
 <div class="panel" id="gastosInstalacaoPanel"><h3>6. Gastos com Mão de Obra</h3><div id="diasInstalacao"></div><button class="primary" id="addDiaInstalacao" onclick="addDiaInstalacao()" style="margin-top:12px" type="button">+ Adicionar novo dia</button><div class="daily-cost-summary" id="resumoCustosDias"></div><div class="labor-cost-breakdown"><div class="labor-cost-breakdown-title">Resumo de Mão de Obra</div><div class="labor-cost-breakdown-sub">Fechamento automático de tudo que foi lançado acima.</div><div class="labor-cost-grid"><div class="labor-cost-card"><span>Horas normais trabalhadas</span><b id="totalHorasNormais">0h 00min</b><strong id="custoHorasNormais">R$ 0,00</strong></div><div class="labor-cost-card"><span>Horas extras trabalhadas</span><b id="totalHorasExtrasTrabalho">0h 00min</b><strong id="custoHorasExtrasTrabalho">R$ 0,00</strong></div><div class="labor-cost-card"><span>Deslocamento normal</span><b id="totalDeslocamentoNormalInstalacao">0h 00min</b><strong id="custoDeslocamentoNormal">R$ 0,00</strong></div><div class="labor-cost-card"><span>Hora extra em deslocamento</span><b id="totalExtraDeslocamentoInstalacao">0h 00min</b><strong id="custoExtraDeslocamento">R$ 0,00</strong></div></div><div class="labor-cost-secondary"><span>Deslocamento total: <b id="totalDeslocamentoInstalacao">0h 00min</b></span></div><div class="labor-cost-total"><span>Custo total de mão de obra do pedido</span><b id="totalGastosInstalacao">R$ 0,00</b></div></div><div class="install-note">Valores calculados automaticamente conforme funcionários, horários, deslocamentos e horas extras lançados.</div></div>
-<div class="panel" id="tdmOrcadoRealPanel"><h3>📊 Custos adicionais estimados — antes do custo do pedido</h3><p class="muted">Os componentes e a madeira são somados automaticamente. Antes de gerar o pedido, informe somente os custos adicionais previstos (mão de obra, deslocamento, instalação etc.).</p><div class="tdm-or-kpis"><div class="tdm-or-kpi"><span>Componentes + cubagem (automático)</span><b id="tdmMateriaisPrevistos">R$ 0,00</b></div><div class="tdm-or-kpi"><span>Custos adicionais estimados</span><input id="tdmCustoEstimado" inputmode="decimal" onblur="tdmCustoMoedaBlur(this)" onfocus="tdmCustoMoedaFoco(this)" oninput="tdmCustoMoedaDigitar(this,event)" placeholder="R$ 0,00" style="width:100%;font-size:19px;font-weight:700;padding:9px;border:1px solid #b7d0cb;border-radius:10px" type="text"/></div><div class="tdm-or-kpi"><span>Custo total previsto</span><b id="tdmTotalPrevisto">R$ 0,00</b></div><div class="tdm-or-kpi"><span>Preço de venda calculado (com margem)</span><b id="tdmVendaPrevista">R$ 0,00</b></div></div><div class="tdm-or-actions" style="margin:12px 0"><button class="primary" onclick="tdmSalvarOrcamento()" type="button">💾 Fixar orçamento inicial</button></div><div id="tdmOrcResultado"></div><p class="muted" style="font-size:12px">O orçamento inicial é guardado neste navegador por número do pedido. No relatório, os gastos lançados serão comparados ao orçamento fixado; pedidos em andamento podem ter custos incompletos.</p></div>
-<div class="panel" id="resumoCustosPedido"><h3>7. Resumo de Custos do Pedido</h3><div class="muted" style="margin:-6px 0 14px">Fechamento automático dos custos calculados no pedido.</div><div class="order-cost-summary"><div class="order-cost-card"><span>Componentes</span><b id="custoPedidoComponentes">R$ 0,00</b></div><div class="order-cost-card"><span>Madeira</span><b id="custoPedidoMadeira">R$ 0,00</b></div><div class="order-cost-card"><span>Materiais, insumos e outros</span><b id="custoPedidoMateriaisInstalacao">R$ 0,00</b></div><div class="order-cost-card"><span>Gastos com combustível</span><b id="custoPedidoCombustivel">R$ 0,00</b></div><div class="order-cost-card"><span>Mão de obra</span><b id="custoPedidoMaoObra">R$ 0,00</b></div><div class="order-cost-total"><span>Custo total do pedido</span><b id="custoTotalPedido">R$ 0,00</b></div></div>
+<div class="panel" id="maoObraInternaPanel"><h3>6.1 Gastos com Mão de Obra Interna</h3><div class="muted" style="margin:-6px 0 14px">Horas usadas na produção. Cada linha é um período trabalhado por um colaborador; lance quantas vezes precisar. O custo usa o valor da hora do colaborador cadastrado na Central de Custos, com o mesmo cálculo da mão de obra da obra.</div><div id="moiLista"></div><div class="actions" style="margin-top:12px"><button class="primary" type="button" onclick="tdmMoiAdd()">+ Adicionar lançamento</button></div><div class="moi-resumo" id="moiResumo"></div><div class="labor-cost-total"><span>Custo total de mão de obra interna</span><b id="totalMaoObraInterna">R$ 0,00</b></div><div class="install-note">Jornada normal: 05:00 às 14:18. O que passar desse horário conta como hora extra, com o percentual de hora extra do colaborador. O intervalo informado é descontado do período.</div></div>
+<div class="panel" id="tdmOrcadoRealPanel"><h3>📊 Orçamento previsto × realizado</h3><div class="orc-intro">Antes de executar o pedido, informe na coluna <b>Previsto</b> quanto você espera gastar em cada item. Componentes e madeira entram sozinhos. Conforme os gastos reais forem lançados nas telas 5, 6 e 6.1, a coluna <b>Lançado</b> se preenche e mostra se o pedido está dentro do previsto.</div><div class="orc-status" id="orcStatus"></div><div class="orc-kpis" id="orcKpis"></div><div class="orc-tabela-wrap"><table class="orc-tabela"><thead><tr><th>Custo</th><th>Previsto</th><th>Lançado</th><th>Situação</th></tr></thead><tbody id="orcLinhas"></tbody><tfoot id="orcTotal"></tfoot></table></div><div class="orc-acoes"><button class="primary" id="orcFixar" type="button">🔒 Fixar orçamento</button><button class="secondary" id="orcRefazer" type="button">🔓 Refazer orçamento</button></div><details class="orc-ajuda"><summary>Como os valores são calculados</summary><div><p><b>Previsto:</b> sua estimativa de cada custo. Componentes e madeira usam o valor calculado na tela 3.</p><p><b>Lançado:</b> o que já foi registrado no pedido. Componentes e madeira vêm da tela 3. Combustível, alimentação, frete, terceirizados e materiais vêm da tela 5, a mão de obra da obra da tela 6 e a mão de obra interna da tela 6.1.</p><p><b>Custo usado no preço:</b> em cada linha, o sistema usa o <b>maior</b> valor entre o previsto e o lançado. Assim o preço nunca fica abaixo do custo real e o mesmo gasto não é contado duas vezes. Exemplo: mão de obra prevista R$ 800 e lançada R$ 300 → usa R$ 800. Se a lançada passar para R$ 950 → usa R$ 950.</p><p><b>Lucro estimado:</b> preço de venda − custo usado no preço − acréscimos manuais da tela 7 − impostos.</p><p><b>Fixar orçamento:</b> guarda a previsão inicial deste pedido. Depois de fixado, a coluna Previsto não muda mais, e você compara com o que realmente foi gasto. Use <b>Refazer orçamento</b> se precisar corrigir a previsão.</p></div></details><input id="tdmCustoEstimado" type="hidden" value=""/></div>
+<div class="panel" id="resumoCustosPedido"><h3>7. Resumo de Custos do Pedido</h3><div class="muted" style="margin:-6px 0 14px">Fechamento automático dos custos calculados no pedido.</div><div class="order-cost-summary"><div class="order-cost-card"><span>Componentes</span><b id="custoPedidoComponentes">R$ 0,00</b></div><div class="order-cost-card"><span>Madeira</span><b id="custoPedidoMadeira">R$ 0,00</b></div><div class="order-cost-card"><span>Materiais, insumos e outros</span><b id="custoPedidoMateriaisInstalacao">R$ 0,00</b></div><div class="order-cost-card"><span>Combustível</span><b id="custoPedidoCombustivel">R$ 0,00</b></div><div class="order-cost-card"><span>Alimentação</span><b id="custoPedidoAlimentacao">R$ 0,00</b></div><div class="order-cost-card"><span>Frete</span><b id="custoPedidoFrete">R$ 0,00</b></div><div class="order-cost-card"><span>Mão de obra terceirizada</span><b id="custoPedidoTerceirizada">R$ 0,00</b></div><div class="order-cost-card"><span>Mão de obra (obra)</span><b id="custoPedidoMaoObra">R$ 0,00</b></div><div class="order-cost-card"><span>Mão de obra interna (produção)</span><b id="custoPedidoMaoObraInterna">R$ 0,00</b></div><div class="order-cost-total"><span>Custo total do pedido</span><b id="custoTotalPedido">R$ 0,00</b></div></div>
 <div class="sale-builder" id="formacaoPrecoPedido">
 <h4>Formação profissional do preço de venda</h4>
 <div class="sale-grid">
@@ -361,7 +362,7 @@ body{background:linear-gradient(180deg,#edf3f4 0,#f7f9f9 42%,#eef3f4 100%);color
 <div class="muted" style="margin:-6px 0 14px">O valor do pedido vem automaticamente da precificação. Organize o recebimento em parcelas, com valor, vencimento, forma de pagamento, conta destino e situação.</div>
 <div class="pay-summary"><div><span>Valor total da venda</span><b id="payValorPedido">R$ 0,00</b></div><div><span>Valor distribuído</span><b id="payTotalProgramado">R$ 0,00</b></div><div><span>Diferença</span><b id="paySaldoProgramar">R$ 0,00</b></div><div><span>Valor recebido</span><b id="payTotalRecebido">R$ 0,00</b></div></div>
 <div class="pay-condition-box"><div><label>Condição</label><select id="payCondicao" onchange="aplicarCondicaoPagamento()"><option value="personalizado">Personalizada</option><option value="avista">À vista</option><option value="entrada_saldo">Entrada + saldo</option><option value="parcelado">Parcelado</option></select></div><div><label>Entrada (R$)</label><input id="payEntradaValor" inputmode="numeric" onblur="payMoneyBlur(this);aplicarCondicaoPagamento()" onfocus="payMoneyFocus(this)" oninput="payMoneyTyping(this)" placeholder="R$ 0,00" type="text"/></div><div><label>Nº de parcelas</label><select id="payNumParcelas" onchange="aplicarCondicaoPagamento()"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option><option value="11">11</option><option value="12">12</option><option value="18">18</option><option value="24">24</option></select></div><div><label>1º vencimento</label><input id="payPrimeiroVenc" onchange="aplicarCondicaoPagamento()" type="date"/></div><div><label>Intervalo</label><select id="payIntervalo" onchange="aplicarCondicaoPagamento()"><option value="30">30 dias</option><option value="15">15 dias</option><option value="7">7 dias</option><option value="0">Mesmo dia</option></select></div></div>
-<div class="actions" style="margin:14px 0"><button class="primary" onclick="aplicarCondicaoPagamento()" type="button">Gerar parcelas</button><button class="secondary" onclick="addPagamento()" type="button">Adicionar parcela</button><button class="secondary" onclick="limparPagamentos()" type="button">Limpar parcelas</button></div>
+<div class="actions" style="margin:14px 0"><button class="primary" onclick="aplicarCondicaoPagamento()" type="button">Gerar parcelas</button><button class="secondary" onclick="tdmAdicionarParcela()" type="button">Adicionar parcela</button><button class="secondary" onclick="limparPagamentos()" type="button">Limpar parcelas</button></div>
 <div id="pagamentosLista"></div>
 <div class="pay-totals-note" id="payConferencia">Defina a condição de pagamento para conferir os valores.</div>
 <div class="form" style="margin-top:12px"><div class="field span4"><label>Observações / condição comercial</label><textarea id="pagamentoObs" placeholder="Ex.: 50% de entrada na aprovação e saldo antes da instalação"></textarea></div></div>
@@ -370,13 +371,13 @@ body{background:linear-gradient(180deg,#edf3f4 0,#f7f9f9 42%,#eef3f4 100%);color
 <!-- compatibilidade com versões anteriores --><input id="vProdutos" type="hidden"/><input id="vInstalacao" type="hidden"/><input id="vFrete" type="hidden"/><input id="vDesconto" type="hidden"/><input id="vTotal" type="hidden"/><input id="vEntrada" type="hidden"/><input id="vSaldo" type="hidden"/><select id="pagamento" style="display:none"><option>A definir</option></select>
 </div>
 <div class="panel"><h3>9. Instalação / entrega e observações finais</h3><div class="form"><div class="field"><label>Previsão</label><input id="previsao" type="date"/></div><div class="field span2"><label>Equipe / instalador</label><input id="equipe"/></div><div class="field"><label>Prioridade</label><select id="prioridade"><option>Normal</option><option>Alta</option><option>Urgente</option></select></div><div class="field span4"><label>Observações gerais do pedido</label><textarea id="obsGeral"></textarea></div></div></div>
-<div class="panel"><div class="actions"><button class="primary" onclick="salvarPedido()">Salvar pedido</button><button class="secondary" onclick="novoPedido()">Limpar / novo</button></div></div></section>
+<div class="panel"><div class="actions"><button class="primary" onclick="salvarPedido()">Salvar pedido</button><button class="secondary" onclick="tdmNovoPedido(true)">＋ Novo pedido (limpar tudo)</button></div></div></section>
 <section class="section" id="custosComponentes"><div class="panel"><h3>Central de Custos • Componentes</h3><div class="muted" style="margin:-6px 0 14px">Cadastre o custo-base de 1 unidade de cada componente. A quantidade fica somente no Pedido. O trilho usa custo por metro; os demais componentes usam custo unitário.</div><div class="comp-door"><div class="comp-head"><b>Componentes</b><span class="muted">Tabela de custos predeterminados • padrão financeiro</span></div><div class="comp-body" id="centralComponentes"></div></div><div class="muted" style="margin-top:12px;font-size:12px">Cada valor é salvo separadamente no próprio componente. Ao escolher novamente a mesma combinação, o valor cadastrado aparece automaticamente.</div></div>
 <div class="panel" id="centralMadeiraPanel"><h3>Central de Custos • Madeira / Cubagem</h3><div class="muted" style="margin:-6px 0 14px">Cadastre o valor por m³ de cada madeira. Estes valores alimentam automaticamente o Cálculo de Cubagem da Madeira nos pedidos.</div><div id="centralMadeira"></div></div>
 <div class="panel" id="centralInstalacaoPanel"><h3>Central de Custos • Gastos com Instalação</h3><div class="muted" style="margin:-6px 0 14px">Cadastre valores-base para os gastos de instalação. Use o mesmo padrão financeiro dos lançamentos de gastos do Pedido.</div><div id="centralInstalacao"></div></div>
 <div class="panel" id="centralMaoObraPanel"><h3>Central de Custos • Gastos com Mão de Obra</h3><div class="muted" style="margin:-6px 0 14px">Cadastre o custo real de cada funcionário. O sistema calcula provisões, custo da hora normal e hora extra. Todos os dados podem ser alterados e novos funcionários podem ser adicionados.</div><div id="centralMaoObra"></div></div>
 </section>
-<section class="section" id="pedidos"><div class="panel"><h3>Pedidos salvos</h3><table class="table"><thead><tr><th>Pedido</th><th>Cliente</th><th>Obra</th><th>Itens</th><th>Status</th><th></th></tr></thead><tbody id="lista"></tbody></table></div></section>
+<section class="section" id="pedidos"><div class="panel"><h3>Pedidos salvos</h3><div class="ped-toolbar"><input id="buscaPedidos" type="search" placeholder="Buscar por número, cliente, cidade ou telefone" oninput="renderLista()"/><span class="muted" id="contagemPedidos"></span></div><div class="ped-tabela-wrap"><table class="table ped-tabela"><thead><tr><th>Pedido</th><th>Data</th><th>Cliente</th><th>Cidade</th><th>Portas</th><th>Valor</th><th>Situação</th><th class="ped-acoes-th">Ações</th></tr></thead><tbody id="lista"></tbody></table></div></div></section>
 </main></div><div class="editor-backdrop" id="sectionEditor"><div class="editor-modal"><div class="editor-top"><div><b id="editorTitle">Editar seção</b><div class="muted" style="font-size:12px">Construtor de campos da TDM</div></div><button class="secondary" onclick="closeSectionEditor()" type="button">Fechar</button></div><div class="editor-content"><div class="editor-help">Monte a seção como peças: escolha o nome, o tipo e onde o campo fica. Para colocar dois campos lado a lado, use 50% nos dois e deixe “Continuar na mesma linha”. Para colocar um embaixo do outro, use 100% ou “Começar nova linha”. As opções avançadas ficam escondidas até você precisar.</div><div class="simple-guide"><div><b>1. O que é?</b><br/>Escolha o nome e o tipo do dado.</div><div><b>2. Onde fica?</b><br/>Defina largura e se continua ao lado ou começa embaixo.</div><div><b>3. Precisa de algo especial?</b><br/>Abra “Mais opções” só quando precisar.</div></div><div class="actions" style="margin-bottom:14px"><button class="primary" onclick="editorAddField()" type="button">+ Adicionar campo</button></div><div id="editorFields"></div><div class="actions" style="margin-top:16px"><button class="primary" onclick="saveSectionEditor()" type="button">Salvar alterações</button><button class="secondary" onclick="closeSectionEditor()" type="button">Cancelar</button></div></div></div></div><script>
 const pages=[['novo','Criar Pedido'],['pedidos','Pedidos Salvos'],['custosComponentes','Central de Custos']];const nav=document.getElementById('nav');pages.forEach(([id,n],i)=>{let b=document.createElement('button');b.textContent=n;b.dataset.id=id;b.onclick=()=>go(id);if(!i)b.className='active';nav.appendChild(b)});let pedidos=JSON.parse(localStorage.getItem('tdm_pedidos_completos')||'[]');let clientes=JSON.parse(localStorage.getItem('tdm_clientes')||'[]');let itemCount=0;
 async function carregarCidadesSC(){try{let r=await fetch('https://servicodados.ibge.gov.br/api/v1/localidades/estados/42/municipios?orderBy=nome');let cs=await r.json();cidadesSC.innerHTML=cs.map(c=>`<option value="${c.nome}"></option>`).join('')}catch(e){cidadesSC.innerHTML=['Blumenau','Rodeio','Indaial','Timbó','Pomerode','Ascurra','Apiúna','Rio dos Cedros','Gaspar','Brusque','Itajaí','Joinville','Florianópolis'].map(c=>`<option value="${c}"></option>`).join('')}}
@@ -399,7 +400,7 @@ function addItem(d={}){itemCount++;let id='i'+Date.now()+itemCount;let n=documen
  <div class="field"><label>Batente</label><input class="medida-cm" inputmode="decimal" data-k="batenteVao" placeholder="0 cm" oninput="formatCm(this)"></div>
 </div>
 <div class="field" style="grid-column:1/-1"><label>Observação das medidas</label><textarea data-k="observacaoMedidas" rows="3" placeholder="Observações da medição em loco"></textarea></div>
-<div class="field" style="grid-column:1/-1"><label>Fotos do local / vão</label><div class="foto-actions"><label class="foto-btn">📷 Bater foto / adicionar<input class="foto-input" type="file" accept="image/*" capture="environment" multiple onchange="addFotos(this)"></label><span class="muted">Pode adicionar várias fotos.</span></div><div class="foto-grid"></div></div>
+<div class="field" style="grid-column:1/-1"><label>Fotos do local / vão</label><div class="foto-actions"><button type="button" class="foto-btn" onclick="tdmEscolherFoto(this,false)">📎 Anexar foto (computador / galeria)</button><button type="button" class="foto-btn foto-cam" onclick="tdmEscolherFoto(this,true)">📷 Tirar foto</button><input class="foto-input foto-input-arquivo" type="file" accept="image/*" multiple onchange="addFotos(this)"><input class="foto-input foto-input-cam" type="file" accept="image/*" capture="environment" onchange="addFotos(this)"><span class="muted foto-dica">Pode adicionar várias fotos. No computador, também dá para arrastar as fotos para cá.</span></div><div class="foto-grid"></div></div>
 </div></div>`;itens.appendChild(el);Object.entries(d).forEach(([k,v])=>{let f=el.querySelector(`[data-k="${k}"]`);if(f){f.value=v;if(f.classList.contains('medida-cm')&&v){f.value=String(v).replace('.',',');formatCm(f)}}});let tipo=el.querySelector('[data-k="tipoPorta"]');if(tipo)toggleFolhas(tipo);el._photos=Array.isArray(d.fotos)?d.fotos:[];renderFotos(el);renum();renderComponentes()}
 function toggleFolhas(sel){let item=sel.closest('.item');let box=item&&item.querySelector('.folhas-field');if(!box)return;let show=sel.value==='Porta de correr';box.style.display=show?'block':'none';let obs=item.querySelector('.obs-correr');if(obs)obs.style.display=show?'block':'none';if(!show){let q=box.querySelector('[data-k="quantidadeFolhas"]');if(q)q.value='';let o=item.querySelector('[data-k="observacaoCorrer"]');if(o)o.value=''}renderComponentes()}
 function formatCm(inp){let raw=inp.value.replace(/\s*cm\s*/gi,'').replace(/[^0-9,.-]/g,'').replace('.',',');let parts=raw.split(',');if(parts.length>2)raw=parts.shift()+','+parts.join('');inp.dataset.raw=raw.replace(',','.');inp.value=raw?raw+' cm':'';let pos=raw.length;requestAnimationFrame(()=>{try{inp.setSelectionRange(pos,pos)}catch(e){}})}
@@ -431,11 +432,13 @@ function compCfg(){
 compCfg();
 function saveComponentConfig(){localStorage.setItem(componentConfigKey,JSON.stringify(componentConfig))}
 function compLabel(k){return esc((compCfg().labels||{})[k]||k)}
-function medidaSelect(mk,r){let cur=String(r[mk]||'').replace(',','.');let ops=[...compCfg().medidas];if(cur&&!ops.includes(cur))ops.push(cur);return `<select data-f="${mk}" class="cm-select"><option value="">Selecione</option>${ops.map(o=>`<option value="${esc(o)}" ${String(o)===cur?'selected':''}>${esc(String(o).replace('.',','))} cm</option>`).join('')}</select>`}
+function medidaKeyFrom(mk){mk=String(mk||'').toLowerCase();return mk.includes('folha')?'folha':mk.includes('batente')?'batente':mk.includes('vista')?'vista':'geral'}
+function medidasDe(key){let c=compCfg();let a=(c.medidasPor||{})[key];return Array.isArray(a)?a:c.medidas}
+function medidaSelect(mk,r){let cur=String(r[mk]||'').replace(',','.');let ops=[...medidasDe(medidaKeyFrom(mk))];if(cur&&!ops.includes(cur))ops.push(cur);return `<select data-f="${mk}" class="cm-select"><option value="">Selecione</option>${ops.map(o=>`<option value="${esc(o)}" ${String(o)===cur?'selected':''}>${esc(String(o).replace('.',','))} cm</option>`).join('')}</select>`}
 const compState={};
-function brl(cents){return new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format((Number(cents)||0)/100)}
-function parseBrlToCents(v){let d=String(v||'').replace(/\D/g,'');return Number(d)||0}
-function maskMoneyInput(inp){let cents=parseBrlToCents(inp.value);inp.dataset.cents=cents;inp.value=brl(cents)}
+function brlC(cents){return new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format((Number(cents)||0)/100)}
+function parseBrlToCents(v){let s=String(v??'').replace(/[^\d,]/g,'');if(!s)return 0;let i=s.indexOf(',');let ip=i>=0?s.slice(0,i):s;let dp=i>=0?s.slice(i+1).replace(/,/g,'').slice(0,2):'';return (Number(ip)||0)*100+(Number(dp.padEnd(2,'0'))||0)}
+function maskMoneyInput(inp){/* v194: digitação natural (o que digita é o que aparece) */let s=String(inp.value||'').replace(/\./g,'').replace(/[^\d,]/g,'');let i=s.indexOf(',');let ip=(i>=0?s.slice(0,i):s).replace(/^0+(?=\d)/,'');let dp=i>=0?s.slice(i+1).replace(/,/g,'').slice(0,2):null;if(!ip&&dp===null){inp.value='';inp.dataset.cents='0';return}inp.value='R$ '+(ip||'0').replace(/\B(?=(\d{3})+(?!\d))/g,'.')+(dp!==null?','+dp:'');inp.dataset.cents=String(parseBrlToCents(inp.value));let n=inp.value.length;try{inp.setSelectionRange(n,n)}catch(e){}}
 function componentCodes(){return [...document.querySelectorAll('.item')].map((x,i)=>({code:'P'+String(i+1).padStart(2,'0'),tipo:(x.querySelector('[data-k="tipoPorta"]')||{}).value||'',modelo:(x.querySelector('[data-k="modeloPorta"]')||{}).value||''}))}
 function defaultComp(){return {folhaMedida:'',folhaValor:0,batenteMedida:'',batenteValor:0,vistaMedida:'',vistaValor:0,fechaduraModelo:'',fechaduraCor:'',fechaduraValor:0,dobradicaModelo:'',dobradicaCor:'',dobradicaValor:0,ferrolhoModelo:'',ferrolhoCor:'',ferrolhoQtd:1,ferrolhoValor:0,gradesModelo:'',gradesCor:'',gradesQtd:1,gradesValor:0,trilhoModelo:'Padrão',trilhoMedida:'',trilhoQtd:1,trilhoValor:0,trilhosExtras:[],roldanaTipo:'Simples',roldanaCor:'',roldanaQtd:1,roldanaValor:0}}
 const centralCompKey='tdm_central_componentes_v3';
@@ -485,7 +488,7 @@ ${correr?lineTrilho(r)+`<div class="tdm-extra-trilhos">${(r.trilhosExtras||[]).m
 <div class="comp-note">Selecione a quantidade de cada componente. Use Adicionar outro trilho quando houver medidas ou valores diferentes. Portas de correr também mostram trilho e roldanas.</div>
 <div class="comp-subtotal"><span>Subtotal ${info.code}</span><b>R$ 0,00</b></div><div class="tdm-cubagem-slot" data-cube-slot="${info.code}"></div></div>`;host.appendChild(box);bindComp(box,info.code);bindExtraTrilhos(box,info.code);updateCompTotals(info.code)});updateGrandComp();renderCubagem();setTimeout(applyNativeAll,0)}
 function qtdCompOpts(q){return Array.from({length:30},(_,i)=>i+1).map(n=>`<option value="${n}" ${Number(q||1)===n?'selected':''}>${n}</option>`).join('')}
-function lineTrilhoExtra(t,i){return `<div class="comp-line correr-only tdm-extra-trilho" data-extra="${i}" style="border:1px solid #b6d2d4;border-radius:12px;padding:12px;margin:10px 0"><div class="comp-name">Trilho adicional ${i+2}</div><div><label>Medida do trilho (cm)</label><input data-extra-f="medida" inputmode="decimal" value="${esc(t.medida||'')}" placeholder="Ex.: 180"></div><div><label>Quantidade</label><select data-extra-f="qtd">${qtdCompOpts(t.qtd)}</select></div><div><label>Valor unitário (R$)</label><input data-extra-f="valor" class="comp-money" inputmode="numeric" value="${brl(t.valor||0)}"></div><button type="button" class="tdm-remove-trilho" style="padding:10px">Remover este trilho</button></div>`}
+function lineTrilhoExtra(t,i){return `<div class="comp-line correr-only tdm-extra-trilho" data-extra="${i}" style="border:1px solid #b6d2d4;border-radius:12px;padding:12px;margin:10px 0"><div class="comp-name">Trilho adicional ${i+2}</div><div><label>Medida do trilho (cm)</label><input data-extra-f="medida" inputmode="decimal" value="${esc(t.medida||'')}" placeholder="Ex.: 180"></div><div><label>Quantidade</label><select data-extra-f="qtd">${qtdCompOpts(t.qtd)}</select></div><div><label>Valor unitário (R$)</label><input data-extra-f="valor" class="comp-money" inputmode="decimal" value="${brlC(t.valor||0)}"></div><button type="button" class="tdm-remove-trilho" style="padding:10px">Remover este trilho</button></div>`}
 function bindExtraTrilhos(box,code){
  const btn=box.querySelector('.tdm-add-trilho');
  if(btn)btn.onclick=()=>{const r=compState[code];r.trilhosExtras=r.trilhosExtras||[];r.trilhosExtras.push({medida:'',qtd:1,valor:0});renderComponentes()};
@@ -503,13 +506,13 @@ function lineMedida(nome,mk,mlabel,vk,r,key){
  const modelKey = key==='folha'?'folhaModelo':key==='batente'?'batenteModelo':'vistaModelo';
  const opts = key==='folha' ? ['Selecione','Slim Lisa','Slim Fresada','Premium Lisa','Premium Fresada','Verniz Lisa','Verniz Fresada','Exclusiva','Madeira maciça Padrão'] : ['Selecione','Padrão','Especial','Sob medida','Outro'];
  const selected=r[modelKey]||'';
- return `<div class="comp-line comp-four"><div><label>${esc(nome)} · ${compLabel('modelo')}</label><select data-f="${modelKey}">${opts.map(o=>`<option value="${o==='Selecione'?'':o}" ${selected===o?'selected':''}>${o}</option>`).join('')}</select></div><div><label>${compLabel('medida')}</label>${medidaSelect(mk,r)}</div><div><label>${compLabel('quantidade')}</label><select data-f="${key}Qtd">${qtdCompOpts(r[key+'Qtd'])}</select></div><div><label>${compLabel('valor')}</label><input data-f="${vk}" class="comp-money" inputmode="numeric" value="${brl(r[vk]||0)}"></div></div>`
+ return `<div class="comp-line comp-four"><div><label>${esc(nome)} · ${compLabel('modelo')}</label><select data-f="${modelKey}">${opts.map(o=>`<option value="${o==='Selecione'?'':o}" ${selected===o?'selected':''}>${o}</option>`).join('')}</select></div><div class="medida-cell"><label>${compLabel('medida')}</label>${medidaSelect(mk,r)}<button type="button" class="medida-edit" title="Incluir, editar ou excluir medidas" aria-label="Incluir, editar ou excluir medidas" data-medidas-edit="${key}">⚙</button></div><div><label>${compLabel('quantidade')}</label><select data-f="${key}Qtd">${qtdCompOpts(r[key+'Qtd'])}</select></div><div><label>${compLabel('valor')}</label><input data-f="${vk}" class="comp-money" inputmode="decimal" value="${brlC(r[vk]||0)}"></div></div>`
 }
 function lineModeloCor(nome,mk,ck,vk,r){
  const modelos = nome==='Fechadura' ? ['Selecione','Padrão','Banheiro','Externa','Rolete','Digital','Outro'] : ['Selecione','Padrão','Com anel','Rolamentada','Invisível','Outro'];
  const cores = ['Selecione','Cromado','Preto','Branco','Dourado','Inox','Bronze','Outro'];
  const modeloSel=r[mk]||'', corSel=r[ck]||'';
- return `<div class="comp-line comp-four"><div><label>${esc(nome)} · ${compLabel('modelo')}</label><select data-f="${mk}">${modelos.map(o=>`<option value="${o==='Selecione'?'':o}" ${modeloSel===o?'selected':''}>${o}</option>`).join('')}</select></div><div><label>${compLabel('cor')}</label><select data-f="${ck}">${cores.map(o=>`<option value="${o==='Selecione'?'':o}" ${corSel===o?'selected':''}>${o}</option>`).join('')}</select></div><div><label>${compLabel('quantidade')}</label><select data-f="${mk.replace('Modelo','Qtd')}">${qtdCompOpts(r[mk.replace('Modelo','Qtd')])}</select></div><div><label>${compLabel('valor')}</label><input data-f="${vk}" class="comp-money" inputmode="numeric" value="${brl(r[vk]||0)}"></div></div>`
+ return `<div class="comp-line comp-four"><div><label>${esc(nome)} · ${compLabel('modelo')}</label><select data-f="${mk}">${modelos.map(o=>`<option value="${o==='Selecione'?'':o}" ${modeloSel===o?'selected':''}>${o}</option>`).join('')}</select></div><div><label>${compLabel('cor')}</label><select data-f="${ck}">${cores.map(o=>`<option value="${o==='Selecione'?'':o}" ${corSel===o?'selected':''}>${o}</option>`).join('')}</select></div><div><label>${compLabel('quantidade')}</label><select data-f="${mk.replace('Modelo','Qtd')}">${qtdCompOpts(r[mk.replace('Modelo','Qtd')])}</select></div><div><label>${compLabel('valor')}</label><input data-f="${vk}" class="comp-money" inputmode="decimal" value="${brlC(r[vk]||0)}"></div></div>`
 }
 
 function lineModeloCorQtd(nome,mk,ck,qk,vk,r){
@@ -517,10 +520,10 @@ function lineModeloCorQtd(nome,mk,ck,qk,vk,r){
  const cores = ['Selecione','Cromado','Preto','Branco','Dourado','Inox','Bronze','Outro'];
  const modeloSel=r[mk]||'', corSel=r[ck]||'', qtd=Number(r[qk])||1;
  const qtdOpts=Array.from({length:10},(_,i)=>i+1).map(n=>`<option value="${n}" ${qtd===n?'selected':''}>${n}</option>`).join('');
- return `<div class="comp-line comp-four"><div><label>${esc(nome)} · ${compLabel('modelo')}</label><select data-f="${mk}">${modelos.map(o=>`<option value="${o==='Selecione'?'':o}" ${modeloSel===o?'selected':''}>${o}</option>`).join('')}</select></div><div><label>${compLabel('cor')}</label><select data-f="${ck}">${cores.map(o=>`<option value="${o==='Selecione'?'':o}" ${corSel===o?'selected':''}>${o}</option>`).join('')}</select></div><div><label>${compLabel('quantidade')}</label><select data-f="${qk}">${qtdOpts}</select></div><div><label>${compLabel('valorUnitario')}</label><input data-f="${vk}" class="comp-money" inputmode="numeric" value="${brl(r[vk]||0)}"></div></div>`
+ return `<div class="comp-line comp-four"><div><label>${esc(nome)} · ${compLabel('modelo')}</label><select data-f="${mk}">${modelos.map(o=>`<option value="${o==='Selecione'?'':o}" ${modeloSel===o?'selected':''}>${o}</option>`).join('')}</select></div><div><label>${compLabel('cor')}</label><select data-f="${ck}">${cores.map(o=>`<option value="${o==='Selecione'?'':o}" ${corSel===o?'selected':''}>${o}</option>`).join('')}</select></div><div><label>${compLabel('quantidade')}</label><select data-f="${qk}">${qtdOpts}</select></div><div><label>${compLabel('valorUnitario')}</label><input data-f="${vk}" class="comp-money" inputmode="decimal" value="${brlC(r[vk]||0)}"></div></div>`
 }
-function lineTrilho(r){const qtd=Number(r.trilhoQtd)||1;const qtdOpts=Array.from({length:10},(_,i)=>i+1).map(n=>`<option value="${n}" ${qtd===n?'selected':''}>${n}</option>`).join('');return `<div class="comp-line correr-only"><div class="comp-name">Trilho</div><div><label>Medida do trilho</label><input data-f="trilhoMedida" class="cm-field" inputmode="decimal" placeholder="Ex.: 200 cm" value="${String(r.trilhoMedida||'').replace('.',',')}${r.trilhoMedida?' cm':''}"></div><div><label>${compLabel('quantidade')}</label><select data-f="trilhoQtd">${qtdOpts}</select></div><div><label>${compLabel('valorUnitario')}</label><input data-f="trilhoValor" class="comp-money" inputmode="numeric" value="${brl(r.trilhoValor||0)}"></div></div>`}
-function lineRoldana(r){const qtd=Number(r.roldanaQtd)||1;const qtdOpts=Array.from({length:10},(_,i)=>i+1).map(n=>`<option value="${n}" ${qtd===n?'selected':''}>${n}</option>`).join('');return `<div class="comp-line correr-only"><div class="comp-name">Roldana</div><div><label>Tipo</label><select data-f="roldanaTipo"><option ${r.roldanaTipo==='Simples'?'selected':''}>Simples</option><option ${r.roldanaTipo==='Dupla'?'selected':''}>Dupla</option></select></div><div><label>${compLabel('quantidade')}</label><select data-f="roldanaQtd">${qtdOpts}</select></div><div><label>${compLabel('valorUnitario')}</label><input data-f="roldanaValor" class="comp-money" inputmode="numeric" value="${brl(r.roldanaValor||0)}"></div></div>`}
+function lineTrilho(r){const qtd=Number(r.trilhoQtd)||1;const qtdOpts=Array.from({length:10},(_,i)=>i+1).map(n=>`<option value="${n}" ${qtd===n?'selected':''}>${n}</option>`).join('');return `<div class="comp-line correr-only"><div class="comp-name">Trilho</div><div><label>Medida do trilho</label><input data-f="trilhoMedida" class="cm-field" inputmode="decimal" placeholder="Ex.: 200 cm" value="${String(r.trilhoMedida||'').replace('.',',')}${r.trilhoMedida?' cm':''}"></div><div><label>${compLabel('quantidade')}</label><select data-f="trilhoQtd">${qtdOpts}</select></div><div><label>${compLabel('valorUnitario')}</label><input data-f="trilhoValor" class="comp-money" inputmode="decimal" value="${brlC(r.trilhoValor||0)}"></div></div>`}
+function lineRoldana(r){const qtd=Number(r.roldanaQtd)||1;const qtdOpts=Array.from({length:10},(_,i)=>i+1).map(n=>`<option value="${n}" ${qtd===n?'selected':''}>${n}</option>`).join('');return `<div class="comp-line correr-only"><div class="comp-name">Roldana</div><div><label>Tipo</label><select data-f="roldanaTipo"><option ${r.roldanaTipo==='Simples'?'selected':''}>Simples</option><option ${r.roldanaTipo==='Dupla'?'selected':''}>Dupla</option></select></div><div><label>${compLabel('quantidade')}</label><select data-f="roldanaQtd">${qtdOpts}</select></div><div><label>${compLabel('valorUnitario')}</label><input data-f="roldanaValor" class="comp-money" inputmode="decimal" value="${brlC(r.roldanaValor||0)}"></div></div>`}
 function formatCompCm(inp){let raw=inp.value.replace(/\s*cm\s*/gi,'').replace(/[^0-9,.-]/g,'').replace('.',',');let ps=raw.split(',');if(ps.length>2)raw=ps.shift()+','+ps.join('');inp.dataset.raw=raw.replace(',','.');inp.value=raw?raw+' cm':'';let pos=raw.length;requestAnimationFrame(()=>{try{inp.setSelectionRange(pos,pos)}catch(e){}})}
 function bindComp(box,code){box.querySelectorAll('[data-f]').forEach(inp=>{let evt=inp.tagName==='SELECT'?'change':'input';inp.addEventListener(evt,()=>{if(inp.classList.contains('comp-money'))maskMoneyInput(inp);if(inp.classList.contains('cm-field'))formatCompCm(inp);syncComp(code,box)})})}
 function syncComp(code,box){let r=compState[code];box.querySelectorAll('[data-f]').forEach(inp=>{let k=inp.dataset.f;if(inp.classList.contains('comp-money'))r[k]=parseBrlToCents(inp.value);else if(inp.classList.contains('cm-field'))r[k]=inp.dataset.raw||inp.value.replace(/\s*cm\s*/gi,'').replace(',','.');else if(k.endsWith('Qtd'))r[k]=Math.max(1,Math.min(10,Number(inp.value)||1));else r[k]=inp.value});updateCompTotals(code)}
@@ -529,8 +532,8 @@ function compTotal(r){
  let other=[['trilhoValor','trilhoQtd'],['ferrolhoValor','ferrolhoQtd'],['gradesValor','gradesQtd'],['roldanaValor','roldanaQtd']].reduce((sum,[v,q])=>sum+(Number(r[v])||0)*(Number(r[q])||1),0);
  return fixed+other+(r.trilhosExtras||[]).reduce((sum,t)=>sum+(Number(t.valor)||0)*(Number(t.qtd)||1),0);
 }
-function updateCompTotals(code){let cents=compTotal(compState[code]||defaultComp());let box=document.querySelector(`.comp-door[data-code="${code}"]`);if(box)box.querySelector('.comp-subtotal b').textContent=brl(cents);updateGrandComp()}
-function updateGrandComp(){let cents=Object.values(compState).reduce((s,r)=>s+compTotal(r),0);let el=document.getElementById('totalComponentes');if(el)el.textContent=brl(cents);updateResumoCustosPedido()}
+function updateCompTotals(code){let cents=compTotal(compState[code]||defaultComp());let box=document.querySelector(`.comp-door[data-code="${code}"]`);if(box)box.querySelector('.comp-subtotal b').textContent=brlC(cents);updateGrandComp()}
+function updateGrandComp(){let cents=Object.values(compState).reduce((s,r)=>s+compTotal(r),0);let el=document.getElementById('totalComponentes');if(el)el.textContent=brlC(cents);updateResumoCustosPedido()}
 function getComponentes(){return JSON.parse(JSON.stringify(compState))}
 
 
@@ -539,8 +542,8 @@ function isWoodModel(modelo){return /Verniz|madeira maciça|Porta Exclusiva/i.te
 const centralWoodKey='tdm_central_madeira_v1';
 function getCentralWood(){try{return JSON.parse(localStorage.getItem(centralWoodKey)||'{}')}catch(e){return {}}}
 function woodPrice(wood){let d=getCentralWood();let v=Number(d[wood]);if(Number.isFinite(v)&&v>0)return v;return wood==='tauri'?4500:2700}
-function saveCentralWood(tipo,inp,btn){let valor=parseDisplayedBRL(inp.value);if(!(valor>0)){alert('Informe um valor válido por m³.');return}let d=getCentralWood();d[tipo]=valor;localStorage.setItem(centralWoodKey,JSON.stringify(d));inp.value=brl(Math.round(valor*100));let st=btn.parentElement.querySelector('.central-wood-status');if(st){st.textContent='✓ Salvo';setTimeout(()=>st.textContent='',1800)}renderCubagem()}
-function renderCentralMadeira(){let host=document.getElementById('centralMadeira');if(!host)return;let d=getCentralWood();let tipos=[['eucalipto','Eucalipto'],['tauri','Tauri']];host.innerHTML=tipos.map(([id,nome])=>`<div class="central-wood-row"><div><label>Madeira</label><div class="central-wood-name">${nome}</div></div><div><label>Valor por m³</label><input type="text" inputmode="numeric" class="central-wood-money" data-wood-cost="${id}" placeholder="R$ 0,00" value="${d[id]?brl(Math.round(Number(d[id])*100)):''}"></div><div class="central-wood-action"><button type="button" class="primary" data-save-wood="${id}">Salvar</button><div class="central-wood-status"></div></div></div>`).join('');host.querySelectorAll('.central-wood-money').forEach(el=>el.addEventListener('input',()=>maskBRLCents(el)));host.querySelectorAll('[data-save-wood]').forEach(btn=>btn.onclick=()=>saveCentralWood(btn.dataset.saveWood,host.querySelector(`[data-wood-cost="${btn.dataset.saveWood}"]`),btn));let panel=document.getElementById('centralMadeiraPanel');if(panel)setTimeout(()=>applyNativeEditor(panel),0)}
+function saveCentralWood(tipo,inp,btn){let valor=parseDisplayedBRL(inp.value);if(!(valor>0)){alert('Informe um valor válido por m³.');return}let d=getCentralWood();d[tipo]=valor;localStorage.setItem(centralWoodKey,JSON.stringify(d));inp.value=brlC(Math.round(valor*100));let st=btn.parentElement.querySelector('.central-wood-status');if(st){st.textContent='✓ Salvo';setTimeout(()=>st.textContent='',1800)}renderCubagem()}
+function renderCentralMadeira(){let host=document.getElementById('centralMadeira');if(!host)return;let d=getCentralWood();let tipos=[['eucalipto','Eucalipto'],['tauri','Tauri']];host.innerHTML=tipos.map(([id,nome])=>`<div class="central-wood-row"><div><label>Madeira</label><div class="central-wood-name">${nome}</div></div><div><label>Valor por m³</label><input type="text" inputmode="numeric" class="central-wood-money" data-wood-cost="${id}" placeholder="R$ 0,00" value="${d[id]?brlC(Math.round(Number(d[id])*100)):''}"></div><div class="central-wood-action"><button type="button" class="primary" data-save-wood="${id}">Salvar</button><div class="central-wood-status"></div></div></div>`).join('');host.querySelectorAll('.central-wood-money').forEach(el=>el.addEventListener('input',()=>maskBRLCents(el)));host.querySelectorAll('[data-save-wood]').forEach(btn=>btn.onclick=()=>saveCentralWood(btn.dataset.saveWood,host.querySelector(`[data-wood-cost="${btn.dataset.saveWood}"]`),btn));let panel=document.getElementById('centralMadeiraPanel');if(panel)setTimeout(()=>applyNativeEditor(panel),0)}
 function defaultCube(){return {wood:'eucalipto',rows:[{categoria:'Batente',largura:'',comprimento:'',quantidade:1,espessura:4}]}}
 function moneyFromNumber(v){return new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(Number(v)||0)}
 function renderCubagem(){
@@ -567,7 +570,7 @@ function renderCubagem(){
 let cubeManualSeq=0;
 function addManualCubagem(){cubeManualSeq++;let code='C'+String(cubeManualSeq).padStart(2,'0');while(cubeState[code]){cubeManualSeq++;code='C'+String(cubeManualSeq).padStart(2,'0')}cubeState[code]=defaultCube();renderCubagem()}
 
-function renderCubeRows(card,code){let st=cubeState[code],host=card.querySelector('.cube-rows');host.innerHTML='';st.rows.forEach((r,i)=>{let row=document.createElement('div');row.className='cube-row';row.dataset.i=i;row.innerHTML=`<div><label>Categoria</label><select data-cf="categoria"><option ${r.categoria==='Batente'?'selected':''}>Batente</option><option ${r.categoria==='Vista'?'selected':''}>Vista</option><option ${r.categoria==='Peça'?'selected':''}>Peça</option><option ${r.categoria==='Almofada'?'selected':''}>Almofada</option><option ${r.categoria==='Molduras'?'selected':''}>Molduras</option><option ${r.categoria==='Outras'?'selected':''}>Outras</option></select></div><div><label>Largura (cm)</label><input data-cf="largura" inputmode="decimal" placeholder="Ex.: 10,5" value="${String(r.largura||'').replace('.',',')}"></div><div><label>Comprimento (cm)</label><input data-cf="comprimento" inputmode="decimal" placeholder="Ex.: 220" value="${String(r.comprimento||'').replace('.',',')}"></div><div><label>Qtd.</label><select data-cf="quantidade">${Array.from({length:10},(_,q)=>`<option value="${q+1}" ${(Number(r.quantidade)||1)===q+1?'selected':''}>${q+1}</option>`).join('')}</select></div><div class="cube-results"><span class="cube-badge" data-row-cube>Cubagem: 0,0000 m³</span><span class="cube-value-badge" data-row-value>R$ 0,00</span></div><button type="button" class="danger cube-del" title="Excluir peça">×</button>`;host.appendChild(row)});bindCubeRows(card,code)}
+function renderCubeRows(card,code){let st=cubeState[code],host=card.querySelector('.cube-rows');host.innerHTML='';st.rows.forEach((r,i)=>{let row=document.createElement('div');row.className='cube-row';row.dataset.i=i;row.innerHTML=`<div><label>Categoria</label><select data-cf="categoria"><option ${r.categoria==='Batente'?'selected':''}>Batente</option><option ${r.categoria==='Vista'?'selected':''}>Vista</option><option ${r.categoria==='Peça'?'selected':''}>Peça</option><option ${r.categoria==='Almofada'?'selected':''}>Almofada</option><option ${r.categoria==='Molduras'?'selected':''}>Molduras</option><option ${r.categoria==='Outras'?'selected':''}>Outras</option></select></div><div><label>Comprimento (cm)</label><input data-cf="comprimento" inputmode="decimal" placeholder="Ex.: 220" value="${String(r.comprimento||'').replace('.',',')}"></div><div><label>Largura (cm)</label><input data-cf="largura" inputmode="decimal" placeholder="Ex.: 10,5" value="${String(r.largura||'').replace('.',',')}"></div><div><label>Qtd.</label><select data-cf="quantidade">${Array.from({length:10},(_,q)=>`<option value="${q+1}" ${(Number(r.quantidade)||1)===q+1?'selected':''}>${q+1}</option>`).join('')}</select></div><div class="cube-results"><span class="cube-badge" data-row-cube>Cubagem: 0,0000 m³</span><span class="cube-value-badge" data-row-value>R$ 0,00</span></div><button type="button" class="danger cube-del" title="Excluir peça">×</button>`;host.appendChild(row)});bindCubeRows(card,code)}
 function parseCm(v){return Math.max(0,Number(String(v||'').replace(',','.').replace(/[^0-9.]/g,''))||0)}
 function rowCubeValue(st,r){let qtd=Math.max(1,Number(r.quantidade)||1);let volUnit=(parseCm(r.largura)*parseCm(r.comprimento)*4)/1000000;let vol=volUnit*qtd;return {vol,val:vol*woodPrice(st.wood),volUnit,qtd}}
 function bindCubeRows(card,code){card.querySelectorAll('.cube-row').forEach(row=>{let i=Number(row.dataset.i);row.querySelectorAll('[data-cf]').forEach(inp=>{inp.addEventListener(inp.tagName==='SELECT'?'change':'input',()=>{let k=inp.dataset.cf;cubeState[code].rows[i][k]=k==='categoria'?inp.value:String(inp.value).replace(',','.');updateCubeCard(code)})});row.querySelector('.cube-del').onclick=()=>{cubeState[code].rows.splice(i,1);if(!cubeState[code].rows.length)cubeState[code].rows.push({categoria:'Batente',largura:'',comprimento:'',quantidade:1,espessura:4});renderCubeRows(card,code);updateCubeCard(code)}})}
@@ -732,7 +735,7 @@ const funcionariosInstalacao={
 let diaInstalacaoSeq=0;
 function brl(v){return new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(Number(v)||0)}
 function hourOptions(max=24){let a=[];for(let i=0;i<=max;i++)a.push(`<option value="${i}">${String(i).padStart(2,'0')}</option>`);return a.join('')}
-function minuteOptions(){let a=[];for(let i=0;i<60;i+=5)a.push(`<option value="${i}">${String(i).padStart(2,'0')}</option>`);return a.join('')}
+function minuteOptions(){let a=[];for(let i=0;i<60;i++)a.push(`<option value="${i}">${String(i).padStart(2,'0')}</option>`);return a.join('')}
 function clockPick(kind,label){return `<div class="clock-item" data-clock="${kind}"><label>${label}</label><div class="clock-select"><select data-clock-h onchange="calcGastosInstalacao()">${hourOptions(23)}</select><b>:</b><select data-clock-m onchange="calcGastosInstalacao()">${minuteOptions()}</select></div></div>`}
 function clockMinutes(day,kind){const box=day.querySelector(`[data-clock="${kind}"]`);if(!box)return 0;return (Number(box.querySelector('[data-clock-h]')?.value)||0)*60+(Number(box.querySelector('[data-clock-m]')?.value)||0)}
 function elapsedMinutes(start,end){let d=end-start;if(d<0)d+=24*60;return d}
@@ -1070,8 +1073,8 @@ function atualizarMemoriaCalculo(venda){
  const pct=n=>Number(n||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})+'%';
  const linha=(titulo,texto)=>'<div style="padding:10px 0;border-bottom:1px solid #e3ecec"><b style="display:block;margin-bottom:3px">'+titulo+'</b><span>'+texto+'</span></div>';
  let html='<div style="margin-bottom:10px;color:#587174">Esta memória mostra de onde saiu o preço e permite conferir cada etapa da precificação.</div>';
- html+=linha('1. Custo apurado do pedido','É a soma automática dos custos registrados no pedido, como componentes, madeira, materiais/insumos, combustível e mão de obra. <b>Resultado: '+vendaBRL(custo)+'</b>.');
- html+=linha('2. Outros custos / acréscimos','Valor adicional informado manualmente para custos que não entraram nas categorias anteriores. '+vendaBRL(custo)+' + '+vendaBRL(outros)+' = <b>custo final '+vendaBRL(base)+'</b>.');
+ html+=linha('1. Custo apurado do pedido','É a soma automática de tudo que já foi lançado no pedido: componentes, madeira, mão de obra da obra e interna, combustível, alimentação, frete, terceirizados e materiais. <b>Resultado: '+vendaBRL(custo)+'</b>.');
+ {const man=vendaMoneyValue('outrosAcrescimosVenda'),prev=Math.max(0,outros-man);html+=linha('2. Custos previstos ainda não lançados + acréscimos','Parte do orçamento previsto que ainda não foi lançada (tela Orçamento previsto × realizado): <b>'+vendaBRL(prev)+'</b>. Acréscimos manuais: <b>'+vendaBRL(man)+'</b>. '+vendaBRL(custo)+' + '+vendaBRL(prev)+' + '+vendaBRL(man)+' = <b>custo final '+vendaBRL(base)+'</b>.')}
  html+=linha('3. Margem de lucro desejada','Margem líquida desejada sobre o preço de venda: <b>'+pct(desejada)+'</b>. Ela não é simplesmente somada ao custo; o sistema calcula o preço necessário para que essa porcentagem represente a margem sobre a venda.');
  html+=linha('4. Impostos sobre a venda','Alíquota informada: <b>'+pct(impPct)+'</b>. O imposto é calculado sobre o preço final de venda. No preço atual de '+vendaBRL(final)+', isso representa <b>'+vendaBRL(impostos)+'</b>.');
  if(desejada+impPct>=100){
@@ -1430,7 +1433,7 @@ function gerarPDFPedidoTDM(tipo){
   const resumo=document.createElement('div');resumo.style.cssText='padding:12px;font-weight:700;font-size:18px';
   resumo.textContent='Preço final de venda: '+(prec?.textContent||'Não informado');
   preco.appendChild(resumo);root.appendChild(preco);
-  [['5. Gastos com Instalação','gastosInstalacaoNovoPanel'],['6. Gastos com Mão de Obra','gastosInstalacaoPanel'],['8. Financeiro / Pagamentos','pagamentosPanel']].forEach(([titulo,id])=>{
+  [['5. Gastos com Instalação','gastosInstalacaoNovoPanel'],['6. Gastos com Mão de Obra','gastosInstalacaoPanel'],['6.1 Gastos com Mão de Obra Interna','maoObraInternaPanel'],['8. Financeiro / Pagamentos','pagamentosPanel']].forEach(([titulo,id])=>{
    const el=document.getElementById(id);if(el)root.appendChild(tdmPDFSection(titulo,el));
   });
   const final=Array.from(document.querySelectorAll('.panel')).find(p=>p.querySelector('h3')?.textContent?.includes('9. Instalação'));
@@ -1495,60 +1498,168 @@ try{const x=window.tdmRelatorioOrcadoRealizado?.();if(x?.pedido){const p=documen
 
 };
 })();
-</script><script id="tdmOrcamentoScript">
+</script><style id="tdm-v195-orcamento-style">
+#tdmOrcadoRealPanel .orc-intro{color:#4f6468;font-size:14px;line-height:1.5;margin:0 0 12px}
+#tdmOrcadoRealPanel .orc-status{border-radius:12px;padding:11px 14px;font-size:13px;line-height:1.5;margin:0 0 12px;background:#eef6f6;border:1px solid #cfe2e3;color:#24484d}
+#tdmOrcadoRealPanel .orc-status.fixado{background:#fff7e6;border-color:#efd29a;color:#6b4a10}
+#tdmOrcadoRealPanel .orc-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0 0 14px}
+#tdmOrcadoRealPanel .orc-kpi{border:1px solid #dce7e9;border-radius:13px;background:#f6fafa;padding:12px;min-width:0}
+#tdmOrcadoRealPanel .orc-kpi span{display:block;font-size:11px;font-weight:800;color:#5d7378;text-transform:uppercase;letter-spacing:.2px}
+#tdmOrcadoRealPanel .orc-kpi b{display:block;font-size:20px;color:#0f555b;margin:5px 0 3px;overflow-wrap:anywhere}
+#tdmOrcadoRealPanel .orc-kpi small{display:block;font-size:12px;color:#66797d;line-height:1.35}
+#tdmOrcadoRealPanel .orc-kpi.destaque{background:#eaf5f0;border-color:#bfdcca}
+#tdmOrcadoRealPanel .orc-kpi .neg{color:#b23b3b}#tdmOrcadoRealPanel .orc-kpi .pos{color:#15803d}
+#tdmOrcadoRealPanel .orc-tabela-wrap{overflow-x:auto}
+#tdmOrcadoRealPanel .orc-tabela{width:100%;border-collapse:collapse;font-size:14px}
+#tdmOrcadoRealPanel .orc-tabela th{text-align:left;font-size:11px;text-transform:uppercase;color:#5d7378;padding:8px 10px;border-bottom:2px solid #d9e5e7}
+#tdmOrcadoRealPanel .orc-tabela td{padding:9px 10px;border-bottom:1px solid #e8eff0;vertical-align:middle}
+#tdmOrcadoRealPanel .orc-tabela td small{display:block;font-size:11px;color:#7a8b8f;font-weight:400}
+#tdmOrcadoRealPanel .orc-tabela input{width:150px;max-width:100%;padding:9px;border:1px solid #c9d8da;border-radius:9px;background:#fff;font-weight:700}
+#tdmOrcadoRealPanel .orc-tabela input[readonly]{background:#f1f5f5;color:#4b6368;border-style:dashed}
+#tdmOrcadoRealPanel .orc-tabela tfoot td{font-weight:800;border-top:2px solid #d9e5e7;border-bottom:0;background:#f6fafa}
+#tdmOrcadoRealPanel .orc-tag{display:inline-block;border-radius:999px;padding:4px 9px;font-size:12px;font-weight:700;white-space:nowrap}
+#tdmOrcadoRealPanel .orc-tag.neutro{background:#eef2f3;color:#5d7378}
+#tdmOrcadoRealPanel .orc-tag.espera{background:#eef4fb;color:#355f8a}
+#tdmOrcadoRealPanel .orc-tag.bom{background:#e7f6ec;color:#15803d}
+#tdmOrcadoRealPanel .orc-tag.ruim{background:#fdeaea;color:#b23b3b}
+#tdmOrcadoRealPanel .orc-tag.alerta{background:#fff4e5;color:#8a4b12}
+#tdmOrcadoRealPanel .orc-acoes{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 10px}
+#tdmOrcadoRealPanel .orc-ajuda{border:1px solid #d6e1e2;border-radius:12px;background:#f7fbfb;margin-top:6px}
+#tdmOrcadoRealPanel .orc-ajuda summary{padding:12px 14px;cursor:pointer;font-weight:700;color:#24484d}
+#tdmOrcadoRealPanel .orc-ajuda div{padding:0 14px 8px;font-size:13px;line-height:1.55;color:#36555a}
+@media(max-width:760px){
+ #tdmOrcadoRealPanel .orc-kpis{grid-template-columns:1fr 1fr}
+ #tdmOrcadoRealPanel .orc-tabela thead{display:none}
+ #tdmOrcadoRealPanel .orc-tabela,#tdmOrcadoRealPanel .orc-tabela tbody,#tdmOrcadoRealPanel .orc-tabela tfoot,#tdmOrcadoRealPanel .orc-tabela tr,#tdmOrcadoRealPanel .orc-tabela td{display:block;width:100%}
+ #tdmOrcadoRealPanel .orc-tabela tr{border:1px solid #dce7e9;border-radius:12px;padding:8px 10px;margin:0 0 8px;background:#fff}
+ #tdmOrcadoRealPanel .orc-tabela td{border:0;padding:4px 0;display:flex;justify-content:space-between;align-items:center;gap:8px}
+ #tdmOrcadoRealPanel .orc-tabela td[data-r]:before{content:attr(data-r);font-size:12px;font-weight:700;color:#5d7378}
+ #tdmOrcadoRealPanel .orc-tabela td:first-child{display:block}
+ #tdmOrcadoRealPanel .orc-tabela input{width:150px}
+}
+</style>
+<script id="tdmOrcamentoScript">
+/* v195 — Orçamento previsto × realizado, item a item.
+   Previsto: estimativa por categoria (componentes e madeira automáticos).
+   Lançado: o que já foi registrado nas telas 3, 5, 6 e 6.1.
+   Preço: em cada categoria usa o MAIOR valor entre previsto e lançado (não conta duas vezes). */
 (function(){
-const br=v=>Number(v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
-const num=v=>{let x=String(v||'').replace(/[^0-9,.-]/g,'');return Number(x.includes(',')?x.replace(/\./g,'').replace(',','.'):x)||0};
-const pct=(n,d)=>d?(100*n/d).toFixed(1).replace('.',',')+'%':'—';
-const numero=()=>document.getElementById('numero')?.value?.trim()||'';
-const key=()=> 'tdm_orcamento_fechado_v140_'+numero();
-const field=id=>num(document.getElementById(id)?.textContent);
-const materiais=()=>field('custoPedidoComponentes')+field('custoPedidoMadeira');
-const realizado=()=>typeof custoAtualPedido==='function'?Number(custoAtualPedido())||0:0;
-const venda=()=>typeof valorFinalPedido==='function'?Number(valorFinalPedido())||0:0;
-function read(){if(!numero())return null;try{return JSON.parse(localStorage.getItem(key())||'null')}catch(e){return null}}
-function calc(){const saved=read(),mat=materiais(),extra=saved?.adicionais??num(document.getElementById('tdmCustoEstimado')?.value),estimated=saved?.total??mat+extra,real=realizado(),receita=venda();return {pedido:numero(),materiais:mat,adicionais:extra,estimated,real,receita,saved,diff:real-estimated,realOutros:Math.max(0,real-mat)}}
-function render(){const box=document.getElementById('tdmOrcResultado');if(!box)return;const x=calc();const set=(id,v)=>{const e=document.getElementById(id);if(e)e.textContent=br(v)};set('tdmMateriaisPrevistos',x.materiais);set('tdmTotalPrevisto',x.estimated);set('tdmVendaPrevista',x.receita);box.innerHTML=`<div class="tdm-or-kpis"><div class="tdm-or-kpi"><span>Outros gastos lançados até agora</span><b>${br(x.realOutros)}</b></div><div class="tdm-or-kpi"><span>Custo realizado total</span><b>${br(x.real)}</b></div><div class="tdm-or-kpi"><span>Diferença realizado − previsto</span><b class="${x.diff>0?'tdm-or-over':'tdm-or-under'}">${x.diff>0?'+':''}${br(x.diff)} · ${pct(x.diff,x.estimated)}</b></div><div class="tdm-or-kpi"><span>Lucro previsto / lucro atual</span><b>${br(x.receita-x.estimated)} / ${br(x.receita-x.real)}</b></div></div><p class="muted" style="margin-top:10px">${x.saved?'🔒 Orçamento inicial fixado.':'Orçamento ainda não fixado.'} Comparação também disponível na Central de Relatórios.</p>`;return x}
-function load(){const x=read(),i=document.getElementById('tdmCustoEstimado');if(!i)return;i.value=(x?.adicionais??num(i.value))?br(x?.adicionais??num(i.value)):'';i.readOnly=!!x;render();if(typeof recalcularVendaPorMargem==='function')recalcularVendaPorMargem()}
-// Máscara monetária imediata: 1 → R$ 1,00; 1000 → R$ 1.000,00.
-// Ao tocar, o próximo dígito substitui o zero inicial sem seleção manual.
-window.tdmCustoMoedaFoco=function(el){
- if(el.readOnly)return;
- // Campo limpo no primeiro toque; números seguintes já aparecem formatados.
- if(num(el.value)===0){el.value='';el.dataset.tdmDigits='';}
- else el.dataset.tdmDigits=String(Math.round(num(el.value)));
- try{el.setSelectionRange(el.value.length,el.value.length)}catch(e){}
+'use strict';
+var $=function(id){return document.getElementById(id)};
+var br=function(v){return new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(Number(v)||0)};
+var pctf=function(v){return (Number(v)||0).toLocaleString('pt-BR',{maximumFractionDigits:1})+'%'};
+var P=function(id){return parseDisplayedBRL(($(id)||{}).textContent)};
+var CATS=[
+ {k:'componentes',nome:'Componentes',origem:'Tela 3 · automático',id:'totalComponentes',auto:true},
+ {k:'madeira',nome:'Madeira / cubagem',origem:'Tela 3 · automático',id:'totalCubagem',auto:true},
+ {k:'maoObra',nome:'Mão de obra da obra',origem:'Tela 6',id:'totalGastosInstalacao'},
+ {k:'interna',nome:'Mão de obra interna',origem:'Tela 6.1 · produção',id:'totalMaoObraInterna'},
+ {k:'combustivel',nome:'Combustível',origem:'Tela 5',id:'totalCombustivelInstalacao'},
+ {k:'alimentacao',nome:'Alimentação',origem:'Tela 5',id:'totalAlimentacaoInstalacao'},
+ {k:'frete',nome:'Frete',origem:'Tela 5',id:'totalFreteInstalacao'},
+ {k:'terceirizada',nome:'Mão de obra terceirizada',origem:'Tela 5',id:'totalTerceirizadaInstalacao'},
+ {k:'outros',nome:'Materiais e outros',origem:'Tela 5',id:'totalOutrosGastosInstalacao'}
+];
+var MAN=CATS.filter(function(c){return !c.auto});
+var numero=function(){return (($('numero')||{}).value||'').trim()};
+var chave=function(){return 'tdm_orcamento_fechado_v140_'+numero()};
+function lerFixado(){
+  if(!numero())return null;var x=null;try{x=JSON.parse(localStorage.getItem(chave())||'null')}catch(e){}
+  if(!x)return null;
+  if(!x.categorias)x={legado:true,categorias:{componentes:Number(x.materiais)||0,madeira:0,outros:Number(x.adicionais)||0},total:Number(x.total)||0,salvoEm:x.salvoEm,venda:x.venda};
+  return x;
+}
+function campo(c){return document.querySelector('#orcLinhas [data-prev="'+c.k+'"]')}
+function real(c){return P(c.id)}
+function previsto(c,fx){if(fx)return Number(fx.categorias[c.k])||0;if(c.auto)return real(c);var i=campo(c);return i?parseBrlToCents(i.value)/100:0}
+function calcular(){
+  var fx=lerFixado(),tot={p:0,r:0,usado:0};
+  var linhas=CATS.map(function(c){var r=real(c),p=previsto(c,fx),u=c.auto?r:Math.max(p,r);tot.p+=p;tot.r+=r;tot.usado+=u;return {c:c,r:r,p:p,usado:u}});
+  var venda=valorFinalPedido(),man=vendaMoneyValue('outrosAcrescimosVenda'),imp=venda*impostoValue()/100;
+  return {fx:fx,linhas:linhas,tot:tot,venda:venda,man:man,imp:imp,lucro:venda-tot.usado-man-imp,lucroPrev:venda-tot.p-man-imp};
+}
+function situacao(l,fx){
+  var d=l.r-l.p,pc=l.p?Math.abs(d)/l.p*100:0;
+  if(l.c.auto){
+    if(!fx)return '<span class="orc-tag neutro">Automático</span>';
+    if(Math.abs(d)<0.01)return '<span class="orc-tag bom">Igual ao orçamento</span>';
+    return d>0?'<span class="orc-tag ruim">'+br(d)+' a mais que o orçado</span>':'<span class="orc-tag bom">'+br(-d)+' a menos que o orçado</span>';
+  }
+  if(l.p<0.01&&l.r<0.01)return '<span class="orc-tag neutro">Sem valor</span>';
+  if(l.r<0.01)return '<span class="orc-tag espera">Aguardando lançamento</span>';
+  if(l.p<0.01)return '<span class="orc-tag alerta">Lançado sem previsão</span>';
+  if(d>0.005)return '<span class="orc-tag ruim">'+br(d)+' acima ('+pctf(pc)+')</span>';
+  if(d<-0.005)return '<span class="orc-tag bom">Dentro · faltam '+br(-d)+'</span>';
+  return '<span class="orc-tag bom">Igual ao previsto</span>';
+}
+function dataHora(iso){if(!iso)return '';var d=new Date(iso);return d.toLocaleDateString('pt-BR')+' às '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}
+function render(){
+  if(!$('orcLinhas'))return null;var x=calcular(),fx=x.fx;
+  x.linhas.forEach(function(l){
+    var tr=document.querySelector('#orcLinhas tr[data-cat="'+l.c.k+'"]');if(!tr)return;
+    tr.querySelector('[data-real]').textContent=br(l.r);
+    if(l.c.auto)tr.querySelector('[data-prev-auto]').textContent=br(l.p);
+    var i=campo(l.c);if(i){i.readOnly=!!fx;if(fx&&document.activeElement!==i)i.value=l.p?brlC(Math.round(l.p*100)):''}
+    tr.querySelector('[data-sit]').innerHTML=situacao(l,fx);
+  });
+  var t=x.tot,dif=t.r-t.p;
+  $('orcTotal').innerHTML='<tr><td>Total</td><td data-r="Previsto">'+br(t.p)+'</td><td data-r="Lançado">'+br(t.r)+'</td><td data-r="Situação">'+(t.p>0?(dif>0.005?'<span class="orc-tag ruim">'+br(dif)+' acima do previsto</span>':'<span class="orc-tag espera">'+pctf(t.r/t.p*100)+' do previsto já lançado</span>'):'<span class="orc-tag neutro">Preencha o previsto</span>')+'</td></tr>';
+  var margem=x.venda>0?x.lucro/x.venda*100:0;
+  $('orcKpis').innerHTML=
+    '<div class="orc-kpi"><span>Custo previsto</span><b>'+br(t.p)+'</b><small>'+(fx?'Fixado em '+dataHora(fx.salvoEm):'Ainda não fixado')+'</small></div>'+
+    '<div class="orc-kpi"><span>Custo já lançado</span><b>'+br(t.r)+'</b><small>'+(t.p>0?pctf(t.r/t.p*100)+' do previsto':'Lançamentos das telas 3, 5, 6 e 6.1')+'</small></div>'+
+    '<div class="orc-kpi"><span>Custo usado no preço</span><b>'+br(t.usado)+'</b><small>O maior entre previsto e lançado, item a item</small></div>'+
+    '<div class="orc-kpi destaque"><span>Preço de venda</span><b>'+br(x.venda)+'</b><small>'+(x.venda>0?'Lucro estimado: <b class="'+(x.lucro<0?'neg':'pos')+'" style="display:inline;font-size:12px">'+br(x.lucro)+'</b> ('+pctf(margem)+')'+(fx?'<br>No orçamento fixado: '+br(x.lucroPrev):''):'Defina a margem na tela 7')+'</small></div>';
+  var st=$('orcStatus');
+  if(fx){st.className='orc-status fixado';st.innerHTML='🔒 <b>Orçamento fixado'+(fx.salvoEm?' em '+dataHora(fx.salvoEm):'')+'.</b> A coluna Previsto ficou congelada para comparar com o que for lançado.'+(fx.legado?'<br>Este orçamento foi fixado na versão anterior, com um valor único: componentes e madeira ficaram juntos na linha Componentes e os custos adicionais na linha Materiais e outros. Para separar por item, clique em <b>Refazer orçamento</b>.':'')}
+  else{st.className='orc-status';st.innerHTML='✏️ <b>Orçamento em aberto.</b> Preencha a coluna Previsto e clique em <b>Fixar orçamento</b> para guardar a previsão inicial deste pedido.'}
+  $('orcFixar').style.display=fx?'none':'';$('orcRefazer').style.display=fx?'':'none';
+  var h=$('tdmCustoEstimado');if(h)h.value=MAN.reduce(function(s,c){return s+previsto(c,fx)},0).toFixed(2);
+  return x;
+}
+function fixar(){
+  if(!numero())return alert('O pedido ainda não tem número.');
+  var cats={},total=0;CATS.forEach(function(c){cats[c.k]=Math.round(previsto(c,null)*100)/100;total+=cats[c.k]});
+  if(total<=0)return alert('Preencha pelo menos um valor na coluna Previsto (ou os componentes na tela 3) antes de fixar.');
+  if(!confirm('Fixar o orçamento previsto de '+br(total)+' para o pedido '+numero()+'?\n\nDepois de fixado, a coluna Previsto fica congelada para comparar com os gastos reais.'))return;
+  localStorage.setItem(chave(),JSON.stringify({versao:2,categorias:cats,total:Math.round(total*100)/100,materiais:cats.componentes+cats.madeira,adicionais:MAN.reduce(function(s,c){return s+cats[c.k]},0),venda:valorFinalPedido(),salvoEm:new Date().toISOString()}));
+  recalcularVendaPorMargem();render();
+}
+function refazer(){
+  var fx=lerFixado();if(!fx)return;
+  if(!confirm('Refazer o orçamento do pedido '+numero()+'?\n\nA previsão fixada volta a ficar editável. Os valores atuais continuam preenchidos para você ajustar e fixar de novo.'))return;
+  localStorage.removeItem(chave());
+  MAN.forEach(function(c){var i=campo(c);if(i){i.readOnly=false;var v=Number(fx.categorias[c.k])||0;i.value=v?brlC(Math.round(v*100)):''}});
+  recalcularVendaPorMargem();render();
+}
+function montar(){
+  var tb=$('orcLinhas');if(!tb||tb.children.length)return;
+  tb.innerHTML=CATS.map(function(c){return '<tr data-cat="'+c.k+'"><td><b>'+c.nome+'</b><small>'+c.origem+'</small></td><td data-r="Previsto">'+(c.auto?'<span data-prev-auto>R$ 0,00</span>':'<input class="comp-money orc-prev" data-prev="'+c.k+'" inputmode="decimal" placeholder="R$ 0,00" aria-label="Previsto — '+c.nome+'">')+'</td><td data-r="Lançado" data-real>R$ 0,00</td><td data-r="Situação" data-sit></td></tr>'}).join('');
+  tb.addEventListener('input',function(e){var el=e.target.closest&&e.target.closest('[data-prev]');if(!el||el.readOnly)return;maskMoneyInput(el);recalcularVendaPorMargem()});
+  $('orcFixar').onclick=fixar;$('orcRefazer').onclick=refazer;
+}
+
+/* Parte do previsto que ainda não foi lançada: entra no preço sem contar duas vezes. */
+tdmAdicionalEstimadoVenda=function(){var fx=lerFixado();return MAN.reduce(function(s,c){return s+Math.max(0,previsto(c,fx)-real(c))},0)};
+/* Preço manual: agora considera o previsto da mesma forma que o preço calculado. */
+recalcularMargemPorVenda=function(){
+  var custo=custoAtualPedido(),outros=vendaMoneyValue('outrosAcrescimosVenda')+tdmAdicionalEstimadoVenda(),base=custo+outros,venda=vendaMoneyValue('valorVendaFinal'),imp=venda*(impostoValue()/100),lucro=venda-base-imp,pct=venda>0?(lucro/venda)*100:0;
+  atualizarBasePrecificacao();
+  var desejada=margemValue(),tax=impostoValue(),denom=1-(desejada+tax)/100,calc=denom>0?base/denom:0,pc=$('precoVendaCalculado');if(pc)pc.value=vendaBRL(calc);
+  setVendaOutputs(venda,lucro,pct,calc);if(typeof calcPagamentos==='function')calcPagamentos();
 };
-window.tdmCustoMoedaDigitar=function(el,ev){
- if(el.readOnly)return;
- const event=ev||window.event;
- const previous=el.dataset.tdmDigits||'';
- let digits;
- if(event?.inputType?.startsWith('delete')) digits=previous.slice(0,-1);
- else if(event?.data && /^[0-9]+$/.test(event.data))digits=previous+event.data;
- else {
-   const raw=String(el.value||'').replace(/[^0-9]/g,'');
-   digits=raw.replace(/^0+(?=[0-9])/,'');
-   // Evita reaproveitar os dois zeros da máscara monetária.
-   if(/^R\$/.test(el.value)&&raw.endsWith('00')&&raw.length>2)digits=raw.slice(0,-2);
- }
- digits=digits.replace(/^0+(?=[0-9])/,'');
- el.dataset.tdmDigits=digits;
- el.value=br(Number(digits||0));
- try{el.setSelectionRange(el.value.length,el.value.length)}catch(e){}
- render();if(typeof recalcularVendaPorMargem==='function')recalcularVendaPorMargem();
-};
-window.tdmCustoMoedaBlur=function(el){
- if(el.readOnly)return;
- el.value=br(num(el.value));
- el.dataset.tdmDigits=String(Math.round(num(el.value)));
- render();if(typeof recalcularVendaPorMargem==='function')recalcularVendaPorMargem();
-};
+var setVendaOutputsOriginal=setVendaOutputs;
+setVendaOutputs=function(){var r=setVendaOutputsOriginal.apply(this,arguments);try{render()}catch(e){}return r};
+
+window.tdmPrevistoGet=function(){var o={};MAN.forEach(function(c){var i=campo(c);var v=i?parseBrlToCents(i.value)/100:0;if(v)o[c.k]=v});return o};
+window.tdmPrevistoSet=function(o){o=o||{};MAN.forEach(function(c){var i=campo(c);if(!i)return;i.readOnly=false;var v=Number(o[c.k])||0;i.value=v?brlC(Math.round(v*100)):''});render()};
+window.tdmOrcamentoCarregar=function(){render();if(typeof recalcularVendaPorMargem==='function')recalcularVendaPorMargem()};
 window.tdmCompararOrcamento=render;
-window.tdmSalvarOrcamento=function(){if(!numero())return alert('Informe o número do pedido antes de fixar o orçamento.');if(read())return alert('Este pedido já tem orçamento inicial fixado.');const x=calc();if(x.estimated<=0)return alert('Preencha os componentes e/ou custos adicionais.');localStorage.setItem(key(),JSON.stringify({materiais:x.materiais,adicionais:x.adicionais,total:x.estimated,venda:x.receita,salvoEm:new Date().toISOString()}));load();alert('Orçamento inicial fixado para o pedido '+numero())};
-window.tdmRelatorioOrcadoRealizado=calc;window.tdmOrcamentoCarregar=load;
-function init(){load();document.getElementById('numero')?.addEventListener('change',load);document.addEventListener('input',e=>{if(e.target.id!=='tdmCustoEstimado')requestAnimationFrame(render)});setInterval(render,2500)}
-if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+window.tdmSalvarOrcamento=fixar;
+window.tdmRelatorioOrcadoRealizado=function(){var x=calcular(),g=function(k){return (x.linhas.find(function(l){return l.c.k===k})||{p:0}).p};return {pedido:numero(),materiais:g('componentes')+g('madeira'),adicionais:x.tot.p-g('componentes')-g('madeira'),estimated:x.tot.p,real:x.tot.r,receita:x.venda,saved:x.fx,diff:x.tot.r-x.tot.p,realOutros:Math.max(0,x.tot.r-P('totalComponentes')-P('totalCubagem'))}};
+
+montar();render();
+document.addEventListener('DOMContentLoaded',function(){montar();render()});
 })();
 </script><script id="tdmCentralRealComparison">
 (function(){
@@ -1847,26 +1958,28 @@ function install(){if($('tdm158launch'))return;let b=document.createElement('but
    ];
    const url=URL.createObjectURL(pdfBlob(lines)),a=document.createElement('a');a.href=url;a.download=`Recibo_${ascii(titulo).replace(/\s+/g,'_')}_${brDate(dataRec||venc).replace(/\//g,'-')}.pdf`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
  };
- function rotulo(){document.querySelectorAll('.pay-recibo-btn').forEach(b=>b.textContent='Gerar recibo PDF')}
+ function rotulo(){document.querySelectorAll('.pay-recibo-btn').forEach(b=>{if(b.textContent!=='Gerar recibo PDF')b.textContent='Gerar recibo PDF'})}
  document.addEventListener('DOMContentLoaded',()=>setTimeout(rotulo,0)); const old=window.addPagamentoV89;if(typeof old==='function'){window.addPagamentoV89=function(){const r=old.apply(this,arguments);setTimeout(rotulo,0);return r}}
 })();
 </script>
 
 <script id="v98-recibo-corrigido">
 (function(){
+  // v194: só altera o texto quando é diferente. Antes, trocar o texto disparava o observador de novo, em laço infinito, e a tela travava.
+  function alvo(){return document.getElementById('pagamentosPanel')||document.body}
   function ajustar(){
-    document.querySelectorAll('button').forEach(function(b){
-      if(b.textContent.trim()==='Gerar recibo' && !b.classList.contains('pay-recibo-btn')){
+    alvo().querySelectorAll('button').forEach(function(b){
+      if(b.textContent.trim()==='Gerar recibo' && !b.classList.contains('pay-recibo-btn') && b.style.display!=='none'){
         b.style.display='none';
       }
-      if(b.classList.contains('pay-recibo-btn')) b.textContent='Gerar recibo PDF';
+      if(b.classList.contains('pay-recibo-btn') && b.textContent!=='Gerar recibo PDF') b.textContent='Gerar recibo PDF';
     });
   }
   document.addEventListener('DOMContentLoaded',function(){setTimeout(ajustar,100)});
   const obs=new MutationObserver(ajustar);
-  document.addEventListener('DOMContentLoaded',function(){obs.observe(document.body,{childList:true,subtree:true})});
+  document.addEventListener('DOMContentLoaded',function(){obs.observe(alvo(),{childList:true,subtree:true})});
 })();
-</script>\n
+</script>
 
 
 <script id="v103-pedido-cliente-ficha-porta">
@@ -2306,7 +2419,7 @@ function gerarPDFPedidoTDM(tipo){
   const resumo=document.createElement('div');resumo.style.cssText='padding:12px;font-weight:700;font-size:18px';
   resumo.textContent='Preço final de venda: '+(prec?.textContent||'Não informado');
   preco.appendChild(resumo);root.appendChild(preco);
-  [['5. Gastos com Instalação','gastosInstalacaoNovoPanel'],['6. Gastos com Mão de Obra','gastosInstalacaoPanel'],['8. Financeiro / Pagamentos','pagamentosPanel']].forEach(([titulo,id])=>{
+  [['5. Gastos com Instalação','gastosInstalacaoNovoPanel'],['6. Gastos com Mão de Obra','gastosInstalacaoPanel'],['6.1 Gastos com Mão de Obra Interna','maoObraInternaPanel'],['8. Financeiro / Pagamentos','pagamentosPanel']].forEach(([titulo,id])=>{
    const el=document.getElementById(id);if(el)root.appendChild(tdmPDFSection(titulo,el));
   });
   const final=Array.from(document.querySelectorAll('.panel')).find(p=>p.querySelector('h3')?.textContent?.includes('9. Instalação'));
@@ -2374,7 +2487,7 @@ function gerarPDFPedidoTDM(tipo){
    document.querySelectorAll('button').forEach(b=>{if(b.textContent.trim()==='Gerar parcelas')b.onclick=e=>{e.preventDefault();window.gerarTodasParcelasV90();}});
  });
 })();
-</script>\n
+</script>
 <script id="v94-vencimentos-dias-uteis-antecipar">
 // v94: vencimentos contam o intervalo desde a entrada e, se caírem em fim de semana/feriado, antecipam ao último dia útil.
 (function(){
@@ -2557,7 +2670,9 @@ function gerarPDFPedidoTDM(tipo){
   if(!el.matches||!el.matches(moneySelector)||el.readOnly||el.disabled)return;
   if(el.id==='tdmCustoEstimado')return;
   // O próximo número substitui o valor anterior; não é preciso selecionar manualmente.
-  requestAnimationFrame(()=>{if(document.activeElement!==el)return;try{el.select()}catch(_){}});
+  // v194: se a pessoa já começou a digitar, não seleciona (evita apagar o que foi digitado)
+  let digitou=false;const marca=()=>{digitou=true};el.addEventListener('input',marca,{once:true});
+  requestAnimationFrame(()=>{el.removeEventListener('input',marca);if(digitou||document.activeElement!==el)return;try{el.select()}catch(_){}});
  },true);
  document.addEventListener('focusout',function(e){
   const el=e.target;
@@ -3668,3 +3783,465 @@ function iniciar(){
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',iniciar);else iniciar();
 })();
 </script>
+<style id="tdm-v194-style">
+/* Medidas (cm): botão de editar ao lado da seleção */
+.medida-cell{display:grid;grid-template-columns:minmax(0,1fr) 40px;column-gap:6px;align-items:end}
+.medida-cell>label{grid-column:1/-1}
+.medida-edit{height:40px;border:1px solid #c9d8da;border-radius:10px;background:#eef7f7;color:#0f5f64;font-size:17px;cursor:pointer;padding:0}
+.medida-edit:hover{background:#dff0f0}
+#tdmMedidasModal{position:fixed;inset:0;z-index:2147483200;background:#0b2a2e99;display:none;align-items:center;justify-content:center;padding:16px}
+#tdmMedidasModal.open{display:flex}
+#tdmMedidasModal .mm-box{background:#fff;border-radius:16px;width:min(440px,100%);max-height:90vh;overflow:auto;box-shadow:0 20px 60px #0004;color:#173b40}
+#tdmMedidasModal .mm-head{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:14px 16px;border-bottom:1px solid #e3ecec;position:sticky;top:0;background:#fff}
+#tdmMedidasModal .mm-head b{font-size:16px}
+#tdmMedidasModal .mm-body{padding:14px 16px;display:grid;gap:8px}
+#tdmMedidasModal .mm-row{display:grid;grid-template-columns:minmax(0,1fr) auto 40px;gap:8px;align-items:center}
+#tdmMedidasModal .mm-row input,#tdmMedidasModal .mm-add input{width:100%;box-sizing:border-box;padding:10px;border:1px solid #c9d8da;border-radius:10px;font-size:15px}
+#tdmMedidasModal .mm-row span{font-weight:700;color:#4b6368}
+#tdmMedidasModal .mm-del{height:40px;border:0;border-radius:10px;background:#fff0f0;color:#a23a3a;font-size:16px;cursor:pointer}
+#tdmMedidasModal .mm-add{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:6px;padding-top:12px;border-top:1px dashed #d7e1e6}
+#tdmMedidasModal .mm-foot{display:flex;gap:8px;justify-content:flex-end;padding:12px 16px;border-top:1px solid #e3ecec;position:sticky;bottom:0;background:#fff}
+#tdmMedidasModal .mm-vazio{color:#6b7a80;font-size:13px}
+/* Fotos */
+.foto-input{display:none!important}
+.foto-actions.foto-drop{outline:2px dashed #0f5f64;outline-offset:4px;border-radius:12px;background:#eef7f7}
+@media (hover:hover) and (pointer:fine){.foto-cam{display:none!important}}
+/* Topo: novo pedido + aviso de edição */
+.top .tdm-top-acoes{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-left:auto}
+.top .tdm-top-acoes .primary{padding:10px 14px}
+#tdmEditBanner{display:none;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:#fff7e6;border:1px solid #efd29a;color:#6b4a10;border-radius:14px;padding:12px 14px;margin-bottom:14px}
+#tdmEditBanner.on{display:flex}
+#tdmEditBanner button{padding:9px 12px}
+/* Pedidos salvos */
+.ped-toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 12px}
+.ped-toolbar input{flex:1;min-width:220px;padding:11px;border:1px solid #cddadd;border-radius:11px;background:#fbfcfc}
+.ped-tabela-wrap{overflow-x:auto}
+.ped-tabela td{vertical-align:middle}
+.ped-tabela small{display:block;color:#667b80;font-size:11px;margin-top:2px}
+.ped-acoes{display:flex;gap:6px;flex-wrap:nowrap;justify-content:flex-end}
+.ped-acoes button{padding:8px 11px;white-space:nowrap}
+.ped-acoes-th{text-align:right!important}
+.ped-editando td{background:#fff7e6}
+@media(max-width:700px){
+ .ped-tabela thead{display:none}
+ .ped-tabela,.ped-tabela tbody,.ped-tabela tr,.ped-tabela td{display:block;width:100%}
+ .ped-tabela tr{border:1px solid #dce7e9;border-radius:12px;padding:8px 10px;margin:0 0 10px;background:#fff}
+ .ped-tabela td{border:0!important;padding:4px 0!important}
+ .ped-tabela td[data-r]:before{content:attr(data-r)': ';font-weight:700;color:#4b6368}
+ .ped-acoes{justify-content:flex-start;margin-top:6px}
+}
+/* 6.1 Mão de obra interna */
+.moi-row{border:1px solid #d8e4e7;border-radius:13px;padding:12px;margin:0 0 10px;background:#fbfdfd}
+.moi-row-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+.moi-row-head b{color:#0f555b}
+.moi-row-head .moi-btns{display:flex;gap:6px}
+.moi-row-head .moi-btns button{padding:7px 10px;font-size:12px}
+.moi-grid{display:grid;grid-template-columns:150px minmax(150px,1.2fr) minmax(130px,1fr) minmax(130px,1fr) 120px;gap:8px;align-items:end}
+.moi-grid label,.moi-ativ label{display:block;font-size:11px;font-weight:800;color:#52636b;margin-bottom:4px}
+.moi-grid input,.moi-grid select,.moi-ativ input{width:100%;box-sizing:border-box;padding:9px 7px;border:1px solid #cbd7da;border-radius:8px;background:#fff;font-size:13px;color:#173b40}
+.moi-hm{display:grid;grid-template-columns:1fr auto 1fr;gap:4px;align-items:center}
+.moi-hm b{color:#6b7a80}
+.moi-ativ{margin-top:8px}
+.moi-res{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.moi-res span{display:inline-flex;gap:4px;align-items:center;border-radius:999px;padding:5px 9px;font-size:11px;font-weight:800;background:#e8f4f2;color:#0f6d72;border:1px solid #bcded9}
+.moi-res span.moi-custo{background:#edf8f1;color:#15803d;border-color:#b8ddc4}
+.moi-res span.moi-alerta{background:#fff4e5;color:#8a4b12;border-color:#efd29a}
+.moi-resumo{margin-top:14px}
+.moi-resumo .moi-cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.moi-resumo .moi-card{border:1px solid #dce7e9;border-radius:11px;background:#f8fbfb;padding:10px}
+.moi-resumo .moi-card span{display:block;font-size:10px;font-weight:700;color:#64757b}
+.moi-resumo .moi-card b{display:block;margin-top:4px;font-size:14px;color:#0f555b}
+.moi-resumo .moi-colab{margin-top:10px;border:1px solid #dce7e9;border-radius:11px;background:#fff}
+.moi-resumo .moi-colab div{display:flex;justify-content:space-between;gap:10px;padding:9px 12px;border-bottom:1px solid #edf2f3;font-size:13px}
+.moi-resumo .moi-colab div:last-child{border-bottom:0}
+.moi-resumo .moi-colab b{color:#15803d;white-space:nowrap}
+@media(max-width:760px){
+ .moi-grid{grid-template-columns:1fr 1fr}
+ .moi-grid .moi-data{grid-column:1/2}.moi-grid .moi-func{grid-column:2/3}
+ .moi-resumo .moi-cards{grid-template-columns:1fr 1fr}
+}
+</style>
+<div id="tdmMedidasModal" role="dialog" aria-modal="true" aria-labelledby="tdmMedidasTitulo"><div class="mm-box"><div class="mm-head"><b id="tdmMedidasTitulo">Medidas</b><button type="button" class="secondary" data-mm="fechar">Fechar</button></div><div class="mm-body" id="tdmMedidasCorpo"></div><div class="mm-foot"><button type="button" class="secondary" data-mm="fechar">Cancelar</button><button type="button" class="primary" data-mm="salvar">Salvar medidas</button></div></div></div>
+<script id="tdm-v194-ajustes">
+/* TDM v194 — ajustes:
+   1 Valor dos componentes com digitação natural
+   2 Incluir / editar / excluir medidas (cm) na própria tela de Componentes
+   3 Financeiro sem travar (laço do observador corrigido na v98) + botões ligados uma única vez
+   4 Cubagem: Categoria, Comprimento, Largura, Quantidade (no modelo da linha)
+   5 Fotos: anexar pelo computador, arrastar e soltar, compressão
+   6 Pedidos salvos: editar e excluir
+   7 Botão Novo pedido que limpa tudo
+   8 6.1 Gastos com Mão de Obra Interna */
+(function(){
+'use strict';
+var $=function(id){return document.getElementById(id)};
+var escH=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+var hojeISO=function(){var d=new Date(),p=function(n){return String(n).padStart(2,'0')};return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())};
+var reais=function(v){return new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(Number(v)||0)};
+var num=function(v){if(typeof v==='number')return isFinite(v)?v:0;var s=String(v==null?'':v).replace(/[^\d,.-]/g,'');if(s.indexOf(',')>=0)s=s.replace(/\./g,'').replace(',','.');var n=Number(s);return isFinite(n)?n:0};
+var PED_KEY='tdm_pedidos_completos';
+function lerPedidos(){try{var a=JSON.parse(localStorage.getItem(PED_KEY)||'[]');return Array.isArray(a)?a:[]}catch(e){return []}}
+function gravarPedidos(arr){
+  try{localStorage.setItem(PED_KEY,JSON.stringify(arr));pedidos=arr;return true}
+  catch(e){alert('Não foi possível salvar: o espaço de armazenamento deste navegador está cheio (geralmente por causa de muitas fotos grandes nos pedidos).\n\nRemova algumas fotos ou exclua pedidos antigos e tente de novo.');return false}
+}
+
+/* ============ 1. Valor dos componentes: digitação natural ============ */
+document.addEventListener('beforeinput',function(e){
+  var el=e.target;if(!el||!el.classList||!el.classList.contains('comp-money'))return;
+  if(e.data==='.'||e.data===','){e.preventDefault();if(el.value.indexOf(',')<0){el.value=(el.value||'R$ 0')+',';el.dispatchEvent(new Event('input',{bubbles:true}))}}
+},true);
+document.addEventListener('focusin',function(e){
+  var el=e.target;if(!el||!el.classList||!el.classList.contains('comp-money')||el.readOnly)return;
+  var c=parseBrlToCents(el.value);
+  if(!c)el.value='';else if(c%100===0)el.value='R$ '+String(c/100).replace(/\B(?=(\d{3})+(?!\d))/g,'.');
+},true);
+document.addEventListener('focusout',function(e){
+  var el=e.target;if(!el||!el.classList||!el.classList.contains('comp-money'))return;
+  el.value=brlC(parseBrlToCents(el.value));
+},true);
+
+/* ============ 2. Medidas (cm) por componente ============ */
+var NOMES_MEDIDA={folha:'Folha de porta',batente:'Batente',vista:'Vista',geral:'Componentes'};
+function chaveSecaoComp(){var p=$('componentesPanel');return p&&p.dataset.sectionKey}
+function limparOverrideMedidas(){
+  var k=chaveSecaoComp(),cfg=nativeEditorCfg&&nativeEditorCfg[k];if(!cfg)return false;var mudou=false;
+  Object.keys(cfg).forEach(function(id){if(/^medida/.test(id)&&cfg[id]&&cfg[id].options){delete cfg[id].options;mudou=true}});
+  if(mudou)saveNativeEditor();return mudou;
+}
+function normMedida(v){var s=String(v==null?'':v).trim().toLowerCase().replace(/\s*cm\s*$/,'').replace(',','.');var n=Number(s);return s&&isFinite(n)&&n>0?String(n):''}
+// Migração: as medidas que foram colocadas pelo "Editar seção" (ex.: 80cm, 90cm) passam a ser a lista da Folha.
+(function migrar(){
+  var c=compCfg();if(c.medidasPor)return;
+  c.medidasPor={};
+  var k=chaveSecaoComp(),cfg=(nativeEditorCfg&&nativeEditorCfg[k])||{};
+  Object.keys(cfg).forEach(function(id){if(/^medida/.test(id)&&Array.isArray(cfg[id].options)&&cfg[id].options.length&&!c.medidasPor.folha){var a=cfg[id].options.map(normMedida).filter(Boolean);if(a.length)c.medidasPor.folha=Array.from(new Set(a))}});
+  saveComponentConfig();limparOverrideMedidas();
+})();
+var mmChave=null;
+function mmLinha(v){return '<div class="mm-row"><input inputmode="decimal" data-mm-orig="'+escH(v)+'" value="'+escH(String(v).replace('.',','))+'"><span>cm</span><button type="button" class="mm-del" title="Excluir medida" data-mm="del">🗑</button></div>'}
+function abrirMedidas(chave){
+  mmChave=chave;var lista=medidasDe(chave);
+  $('tdmMedidasTitulo').textContent='Medidas (cm) — '+(compCfg().labels[chave]||NOMES_MEDIDA[chave]||chave);
+  $('tdmMedidasCorpo').innerHTML='<div class="muted" style="font-size:12px">Edite o número para corrigir, toque em 🗑 para excluir ou inclua uma nova medida embaixo.</div><div id="mmLista">'+(lista.length?lista.map(mmLinha).join(''):'')+'</div><div class="mm-vazio" id="mmVazio"'+(lista.length?' hidden':'')+'>Nenhuma medida cadastrada.</div><div class="mm-add"><input id="mmNova" inputmode="decimal" placeholder="Nova medida, ex.: 80"><button type="button" class="primary" data-mm="add">+ Incluir</button></div>';
+  $('tdmMedidasModal').classList.add('open');setTimeout(function(){$('mmNova').focus()},50);
+}
+function fecharMedidas(){$('tdmMedidasModal').classList.remove('open');mmChave=null}
+function incluirMedida(){
+  var inp=$('mmNova'),v=normMedida(inp.value);if(!v){inp.focus();return}
+  var ja=[].some.call(document.querySelectorAll('#mmLista input'),function(x){return normMedida(x.value)===v});
+  if(!ja){$('mmLista').insertAdjacentHTML('beforeend',mmLinha(v));$('mmVazio').hidden=true}
+  inp.value='';inp.focus();
+}
+function salvarMedidas(){
+  if(!mmChave)return fecharMedidas();
+  if(normMedida($('mmNova').value))incluirMedida();
+  var renomear={},nova=[];
+  [].forEach.call(document.querySelectorAll('#mmLista input'),function(x){var v=normMedida(x.value);if(!v)return;var o=x.getAttribute('data-mm-orig');if(o&&o!==v)renomear[o]=v;if(nova.indexOf(v)<0)nova.push(v)});
+  nova.sort(function(a,b){return Number(a)-Number(b)});
+  var c=compCfg();c.medidasPor=c.medidasPor||{};c.medidasPor[mmChave]=nova;saveComponentConfig();limparOverrideMedidas();
+  var campo=mmChave+'Medida';Object.keys(compState).forEach(function(code){var r=compState[code];if(r&&renomear[r[campo]])r[campo]=renomear[r[campo]]});
+  fecharMedidas();renderComponentes();if(typeof renderCentralComponentes==='function'&&$('custosComponentes')&&$('custosComponentes').classList.contains('active'))renderCentralComponentes();
+}
+document.addEventListener('click',function(e){
+  var b=e.target.closest&&e.target.closest('[data-medidas-edit]');if(b){e.preventDefault();abrirMedidas(b.getAttribute('data-medidas-edit'));return}
+  var m=e.target.closest&&e.target.closest('#tdmMedidasModal [data-mm]');
+  if(m){var a=m.getAttribute('data-mm');if(a==='fechar')fecharMedidas();else if(a==='salvar')salvarMedidas();else if(a==='add')incluirMedida();else if(a==='del'){m.closest('.mm-row').remove();if(!document.querySelector('#mmLista .mm-row'))$('mmVazio').hidden=false}return}
+  if(e.target===$('tdmMedidasModal'))fecharMedidas();
+});
+document.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target&&e.target.id==='mmNova'){e.preventDefault();incluirMedida()}if(e.key==='Escape'&&$('tdmMedidasModal').classList.contains('open'))fecharMedidas()});
+
+/* ============ 3. Financeiro ============ */
+window.tdmAdicionarParcela=function(){
+  window.addPagamentoV89({tipo:'parcela',metodo:'Pix',status:'A receber',conta:'CONTA TDM'});
+  renumerarPagamentosV89();calcPagamentos();
+};
+// Os botões tinham até 3 rotinas ligadas ao mesmo clique (geravam as parcelas 2 vezes). Agora cada botão chama uma rotina só.
+// window (e não document): roda depois dos outros scripts que também mexiam nesses botões
+window.addEventListener('DOMContentLoaded',function(){
+  [].forEach.call(document.querySelectorAll('#pagamentosPanel .actions button'),function(b){
+    var t=b.textContent.trim(),fn=null;
+    if(t==='Gerar parcelas')fn=function(){window.gerarParcelasV89()};
+    else if(t==='Adicionar parcela')fn=window.tdmAdicionarParcela;
+    else if(t==='Limpar parcelas')fn=function(){if(!document.querySelector('#pagamentosLista .pay-row')||confirm('Limpar todas as parcelas?'))limparPagamentos()};
+    if(!fn)return;
+    var n=b.cloneNode(true);n.removeAttribute('onclick');n.onclick=function(ev){ev.preventDefault();fn()};b.replaceWith(n);
+  });
+});
+
+/* ============ 5. Fotos ============ */
+window.tdmEscolherFoto=function(btn,camera){
+  var item=btn.closest('.item');if(!item)return;
+  var inp=item.querySelector(camera?'.foto-input-cam':'.foto-input-arquivo');if(inp)inp.click();
+};
+function comprimir(file){
+  return new Promise(function(ok){
+    var r=new FileReader();
+    r.onload=function(){
+      var src=r.result,img=new Image();
+      img.onload=function(){
+        try{
+          var max=1600,w=img.naturalWidth,h=img.naturalHeight,s=Math.min(1,max/Math.max(w,h));
+          if(s===1&&file.size<450000)return ok(src);
+          var c=document.createElement('canvas');c.width=Math.round(w*s);c.height=Math.round(h*s);
+          c.getContext('2d').drawImage(img,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',0.82));
+        }catch(e){ok(src)}
+      };
+      img.onerror=function(){ok(null)};img.src=src;
+    };
+    r.onerror=function(){ok(null)};r.readAsDataURL(file);
+  });
+}
+async function adicionarArquivos(item,files){
+  item._photos=item._photos||[];var falhou=0;
+  var lista=[].filter.call(files||[],function(f){return /^image\//.test(f.type)||/\.(jpe?g|png|gif|webp|bmp|heic|heif)$/i.test(f.name)});
+  for(var i=0;i<lista.length;i++){var d=await comprimir(lista[i]);if(d){item._photos.push(d);renderFotos(item)}else falhou++}
+  if(falhou)alert(falhou+' arquivo(s) não puderam ser abertos como imagem. Use fotos em JPG ou PNG.');
+}
+addFotos=function(input){var item=input.closest('.item');if(!item)return;var files=[].slice.call(input.files||[]);input.value='';adicionarArquivos(item,files)};
+['dragenter','dragover'].forEach(function(ev){document.addEventListener(ev,function(e){var z=e.target.closest&&e.target.closest('#itens .item');if(!z)return;e.preventDefault();var a=z.querySelector('.foto-actions');if(a)a.classList.add('foto-drop')})});
+['dragleave','drop'].forEach(function(ev){document.addEventListener(ev,function(e){var z=e.target.closest&&e.target.closest('#itens .item');if(!z)return;var a=z.querySelector('.foto-actions');if(a)a.classList.remove('foto-drop');if(ev==='drop'){e.preventDefault();if(e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files.length)adicionarArquivos(z,e.dataTransfer.files)}})});
+
+/* ============ 8. 6.1 Mão de obra interna ============ */
+function colaboradores(){var d=normalizeLaborData();return Object.keys(d).map(function(k){return {key:k,nome:d[k].nome||k,f:d[k]}})}
+function horasOpts(sel){var a='';for(var i=0;i<24;i++)a+='<option value="'+i+'"'+(i===sel?' selected':'')+'>'+String(i).padStart(2,'0')+'</option>';return a}
+function minOpts(sel){var a='';for(var i=0;i<60;i++)a+='<option value="'+i+'"'+(i===sel?' selected':'')+'>'+String(i).padStart(2,'0')+'</option>';return a}
+function colabOpts(sel){var cs=colaboradores(),a='<option value="">Selecione</option>',achou=false;cs.forEach(function(c){if(c.key===sel)achou=true;a+='<option value="'+escH(c.key)+'"'+(c.key===sel?' selected':'')+'>'+escH(c.nome)+'</option>'});if(sel&&!achou)a+='<option value="'+escH(sel)+'" selected>'+escH(sel)+' (não cadastrado)</option>';return a}
+function intervaloOpts(sel){return [0,15,30,45,60,90,120].map(function(m){return '<option value="'+m+'"'+(m===sel?' selected':'')+'>'+(m?m+' min':'Sem intervalo')+'</option>'}).join('')}
+function moiLinhaHTML(d){
+  d=d||{};
+  return '<div class="moi-row-head"><b class="moi-titulo">Lançamento</b><div class="moi-btns"><button type="button" class="secondary" data-moi="dup" title="Duplicar para outro colaborador">⧉ Duplicar</button><button type="button" class="danger" data-moi="del">Excluir</button></div></div>'+
+  '<div class="moi-grid">'+
+   '<div class="moi-data"><label>Dia</label><input type="date" data-m="data" value="'+escH(d.data||hojeISO())+'"></div>'+
+   '<div class="moi-func"><label>Colaborador</label><select data-m="func">'+colabOpts(d.func||'')+'</select></div>'+
+   '<div><label>Hora início</label><div class="moi-hm"><select data-m="hIni">'+horasOpts(Number(d.hIni)||0)+'</select><b>:</b><select data-m="mIni">'+minOpts(Number(d.mIni)||0)+'</select></div></div>'+
+   '<div><label>Hora fim</label><div class="moi-hm"><select data-m="hFim">'+horasOpts(Number(d.hFim)||0)+'</select><b>:</b><select data-m="mFim">'+minOpts(Number(d.mFim)||0)+'</select></div></div>'+
+   '<div><label>Intervalo</label><select data-m="intervalo">'+intervaloOpts(Number(d.intervalo)||0)+'</select></div>'+
+  '</div>'+
+  '<div class="moi-ativ"><label>Atividade / etapa da produção (opcional)</label><input data-m="descricao" placeholder="Ex.: corte e montagem do batente P01" value="'+escH(d.descricao||'')+'"></div>'+
+  '<div class="moi-res"></div>';
+}
+function moiLer(row){var g=function(k){var e=row.querySelector('[data-m="'+k+'"]');return e?e.value:''};return {data:g('data'),func:g('func'),hIni:Number(g('hIni'))||0,mIni:Number(g('mIni'))||0,hFim:Number(g('hFim'))||0,mFim:Number(g('mFim'))||0,intervalo:Number(g('intervalo'))||0,descricao:g('descricao')}}
+function moiCalc(d){
+  var ini=d.hIni*60+d.mIni,fim=d.hFim*60+d.mFim,bruto=elapsedMinutes(ini,fim);
+  var normal=normalIntervalMinutes(ini,fim),extra=overtimeIntervalMinutes(ini,fim);
+  var iv=Math.min(d.intervalo||0,bruto),ab=Math.min(normal,iv);normal-=ab;iv-=ab;if(iv>0)extra=Math.max(0,extra-iv);
+  var f=normalizeLaborData()[d.func],c=f?laborCalc(f):null;
+  var custo=c?(normal/60)*c.hora+(extra/60)*c.horaExtra:0;
+  return {normal:normal,extra:extra,total:normal+extra,custo:custo,temColab:!!f,hora:c?c.hora:0,horaExtra:c?c.horaExtra:0};
+}
+window.tdmMoiCalcular=function(){
+  var rows=[].slice.call(document.querySelectorAll('#moiLista .moi-row')),tn=0,te=0,tc=0,porColab={};
+  rows.forEach(function(row,i){
+    var d=moiLer(row),x=moiCalc(d);row.querySelector('.moi-titulo').textContent='Lançamento '+(i+1);
+    var res=row.querySelector('.moi-res');
+    res.innerHTML=(d.func?'':'<span class="moi-alerta">Selecione o colaborador</span>')+(d.func&&!x.temColab?'<span class="moi-alerta">Colaborador sem custo cadastrado</span>':'')+
+      '<span>Normais: '+fmtHM(x.normal)+'</span><span>Extras: '+fmtHM(x.extra)+'</span><span>Total: '+fmtHM(x.total)+'</span><span class="moi-custo">Custo: '+reais(x.custo)+'</span>';
+    tn+=x.normal;te+=x.extra;tc+=x.custo;
+    if(d.func){var nome=(normalizeLaborData()[d.func]||{}).nome||d.func;var p=porColab[nome]||(porColab[nome]={min:0,custo:0});p.min+=x.total;p.custo+=x.custo}
+  });
+  var resumo=$('moiResumo');
+  if(resumo)resumo.innerHTML='<div class="moi-cards"><div class="moi-card"><span>Lançamentos</span><b>'+rows.length+'</b></div><div class="moi-card"><span>Horas normais</span><b>'+fmtHM(tn)+'</b></div><div class="moi-card"><span>Horas extras</span><b>'+fmtHM(te)+'</b></div><div class="moi-card"><span>Total de horas</span><b>'+fmtHM(tn+te)+'</b></div></div>'+
+    (Object.keys(porColab).length?'<div class="moi-colab">'+Object.keys(porColab).map(function(n){return '<div><span>'+escH(n)+' · '+fmtHM(porColab[n].min)+'</span><b>'+reais(porColab[n].custo)+'</b></div>'}).join('')+'</div>':'');
+  var tot=$('totalMaoObraInterna');if(tot)tot.textContent=reais(tc);
+  updateResumoCustosPedido();
+  return tc;
+};
+window.tdmMoiAdd=function(d){
+  var host=$('moiLista');if(!host)return;
+  if(!d){var ult=host.querySelector('.moi-row:last-child');if(ult){var u=moiLer(ult);d={data:u.data,hIni:u.hIni,mIni:u.mIni,hFim:u.hFim,mFim:u.mFim,intervalo:u.intervalo}}}
+  var row=document.createElement('div');row.className='moi-row';row.innerHTML=moiLinhaHTML(d);host.appendChild(row);tdmMoiCalcular();return row;
+};
+window.tdmMoiGet=function(){return [].map.call(document.querySelectorAll('#moiLista .moi-row'),function(row){var d=moiLer(row),x=moiCalc(d);d.minutosNormais=x.normal;d.minutosExtras=x.extra;d.custo=Math.round(x.custo*100)/100;return d})};
+window.tdmMoiSet=function(arr){var host=$('moiLista');if(!host)return;host.innerHTML='';(Array.isArray(arr)&&arr.length?arr:[null]).forEach(function(d){var r=document.createElement('div');r.className='moi-row';r.innerHTML=moiLinhaHTML(d||{});host.appendChild(r)});tdmMoiCalcular()};
+(function ligarMoi(){
+  var host=$('moiLista');if(!host)return;
+  host.addEventListener('change',function(){tdmMoiCalcular()});
+  host.addEventListener('click',function(e){
+    var b=e.target.closest('[data-moi]');if(!b)return;var row=b.closest('.moi-row');
+    if(b.getAttribute('data-moi')==='del'){row.remove();if(!host.querySelector('.moi-row'))tdmMoiAdd({});tdmMoiCalcular()}
+    else{var d=moiLer(row);d.func='';var n=document.createElement('div');n.className='moi-row';n.innerHTML=moiLinhaHTML(d);row.after(n);tdmMoiCalcular();var s=n.querySelector('[data-m="func"]');if(s)s.focus()}
+  });
+  tdmMoiSet([]);
+})();
+// Quando a Central de Custos muda um colaborador, a lista e os custos da 6.1 acompanham.
+var oldRenderMaoObra=renderCentralMaoObra;
+renderCentralMaoObra=function(){var r=oldRenderMaoObra.apply(this,arguments);[].forEach.call(document.querySelectorAll('#moiLista [data-m="func"]'),function(s){var v=s.value;s.innerHTML=colabOpts(v)});tdmMoiCalcular();return r};
+// Resumo de custos do pedido: soma TODOS os custos lançados (inclui alimentação, frete, terceirizados e mão de obra interna).
+updateResumoCustosPedido=function(){
+  var P=function(id){return parseDisplayedBRL(($(id)||{}).textContent)};
+  var v={componentes:P('totalComponentes'),madeira:P('totalCubagem'),materiais:P('totalOutrosGastosInstalacao'),combustivel:P('totalCombustivelInstalacao'),alimentacao:P('totalAlimentacaoInstalacao'),frete:P('totalFreteInstalacao'),terceirizada:P('totalTerceirizadaInstalacao'),maoObra:P('totalGastosInstalacao'),interna:P('totalMaoObraInterna')};
+  var set=function(id,x){var e=$(id);if(e)e.textContent=reais(x)};
+  set('custoPedidoComponentes',v.componentes);set('custoPedidoMadeira',v.madeira);set('custoPedidoMateriaisInstalacao',v.materiais);set('custoPedidoCombustivel',v.combustivel);set('custoPedidoAlimentacao',v.alimentacao);set('custoPedidoFrete',v.frete);set('custoPedidoTerceirizada',v.terceirizada);set('custoPedidoMaoObra',v.maoObra);set('custoPedidoMaoObraInterna',v.interna);
+  set('custoTotalPedido',Object.keys(v).reduce(function(s,k){return s+v[k]},0));recalcularVendaPorMargem();
+};
+
+/* ============ 7. Novo pedido ============ */
+var edicao=null; // {numero}
+function temDadosNaTela(){
+  if(['cliente','documento','telefone','email','ruaCliente'].some(function(id){return ($(id)&&$(id).value.trim())}))return true;
+  if(document.querySelector('#pagamentosLista .pay-row'))return true;
+  if([].some.call(document.querySelectorAll('#itens .item'),function(it){return (it._photos&&it._photos.length)||[].some.call(it.querySelectorAll('[data-k]'),function(f){return String(f.value||'').trim()})}))return true;
+  return Object.keys(compState).some(function(k){return compTotal(compState[k])>0})||Object.keys(cubeState).length>0;
+}
+function mostrarEdicao(){
+  var b=$('tdmEditBanner');if(!b)return;
+  if(edicao){b.querySelector('[data-ed-num]').textContent=edicao.numero;b.querySelector('[data-ed-cli]').textContent=edicao.cliente?' — '+edicao.cliente:'';b.classList.add('on')}else b.classList.remove('on');
+  var t=$('title');if(t&&$('novo')&&$('novo').classList.contains('active'))t.textContent=edicao?'Editar Pedido':'Novo Pedido';
+}
+var novoPedidoOriginal=novoPedido;
+function limparTudo(){
+  Object.keys(compState).forEach(function(k){delete compState[k]});
+  Object.keys(cubeState).forEach(function(k){delete cubeState[k]});
+  limparPagamentos();
+  novoPedidoOriginal();
+  var s=function(id,v){var e=$(id);if(e)e.value=v};
+  s('payCondicao','personalizado');s('payEntradaValor','');s('payNumParcelas','1');s('payDataEntrada',hojeISO());s('payIntervaloDias','30');s('pagamentoObs','');
+  if(window.tdmPrevistoSet)tdmPrevistoSet({});
+  if(window.tdmOrcamentoCarregar)window.tdmOrcamentoCarregar();
+  tdmMoiSet([]);
+  renderComponentes();calcPagamentos();updateResumoCustosPedido();
+}
+window.tdmNovoPedido=function(confirmar){
+  if(confirmar&&temDadosNaTela()&&!confirm(edicao?'Sair da edição do pedido '+edicao.numero+' e começar um pedido novo?\n\nO que não foi salvo será descartado.':'Começar um pedido novo?\n\nTodos os campos da tela serão limpos e o que não foi salvo será descartado.'))return;
+  edicao=null;limparTudo();mostrarEdicao();
+  if(confirmar){go('novo');window.scrollTo({top:0,behavior:'smooth'})}
+};
+novoPedido=function(){edicao=null;limparTudo();mostrarEdicao()};
+
+/* ============ 6. Salvar, editar e excluir pedidos ============ */
+function pagamentosComTipo(){var base=getPagamentos(),rows=document.querySelectorAll('#pagamentosLista .pay-row');return base.map(function(p,i){var r=rows[i];p.tipo=(r&&r.dataset.tipo)||'parcela';p.titulo=(r&&r.querySelector('.pay-row-head b')||{}).textContent||'';return p})}
+function coletarPedido(){
+  calcPagamentos();
+  var P=function(id){return parseDisplayedBRL(($(id)||{}).textContent)};
+  var venda=valorFinalPedido();
+  return {
+    numero:val('numero'),data:val('dataPedido'),dataPedido:val('dataPedido'),previsaoEntrega:val('previsaoEntrega'),
+    cliente:val('cliente').trim(),documento:val('documento'),cidadeCliente:val('cidadeCliente'),cidade:val('cidadeCliente'),ruaCliente:val('ruaCliente'),bairroCliente:val('bairroCliente'),numeroCliente:val('numeroCliente'),telefone:val('telefone'),email:val('email'),
+    itens:getItens(),componentes:getComponentes(),cubagem:getCubagem(),
+    gastosGeraisInstalacao:getGastosGeraisInstalacao(),gastosInstalacao:getGastosInstalacao(),maoObraInterna:tdmMoiGet(),
+    custos:{componentes:P('custoPedidoComponentes'),madeira:P('custoPedidoMadeira'),materiais:P('custoPedidoMateriaisInstalacao'),combustivel:P('custoPedidoCombustivel'),alimentacao:P('custoPedidoAlimentacao'),frete:P('custoPedidoFrete'),terceirizada:P('custoPedidoTerceirizada'),maoObra:P('custoPedidoMaoObra'),maoObraInterna:P('custoPedidoMaoObraInterna'),total:P('custoTotalPedido')},
+    custoEstimadoAdicional:num(val('tdmCustoEstimado')),custosPrevistos:window.tdmPrevistoGet?tdmPrevistoGet():{},
+    financeiro:{total:venda,entrada:num(val('vEntrada')),saldo:num(val('vSaldo')),pagamento:val('pagamento')},
+    formacaoVenda:{margemPct:margemValue(),impostoPct:impostoValue(),outros:vendaMoneyValue('outrosAcrescimosVenda'),lucro:parseDisplayedBRL(val('lucroVendaCalculado')),valorVenda:vendaMoneyValue('valorVendaFinal')},
+    pagamentos:pagamentosComTipo(),pagamentoObs:val('pagamentoObs'),
+    condicaoPagamento:{tipo:val('payCondicao'),entradaValor:num(val('payEntradaValor')),numeroParcelas:val('payNumParcelas'),dataEntrada:val('payDataEntrada'),intervaloDias:val('payIntervaloDias')},
+    previsao:val('previsao'),equipe:val('equipe'),prioridade:val('prioridade'),obsGeral:val('obsGeral'),
+    camposPersonalizados:getCustomValues(),status:'Salvo',salvoEm:new Date().toISOString()
+  };
+}
+salvarPedido=function(){
+  if(!val('cliente').trim())return alert('Informe o nome do cliente.');
+  if(!document.querySelectorAll('#itens .item').length)return alert('Adicione pelo menos uma porta/item.');
+  var p=coletarPedido(),lista=lerPedidos(),msg;
+  if(edicao){
+    var i=lista.findIndex(function(x){return String(x.numero)===String(edicao.numero)});
+    if(i>=0){p.status=lista[i].status&&lista[i].status!=='undefined'?lista[i].status:'Salvo';p.criadoEm=lista[i].criadoEm||lista[i].salvoEm;p.atualizadoEm=p.salvoEm;lista[i]=p;msg='Pedido '+p.numero+' atualizado.'}
+    else{lista.push(p);msg='Pedido '+p.numero+' salvo.'}
+  }else{
+    if(lista.some(function(x){return String(x.numero)===String(p.numero)})){pedidos=lista;p.numero=nextNum()}
+    p.criadoEm=p.salvoEm;lista.push(p);msg='Pedido '+p.numero+' salvo.';
+  }
+  if(!gravarPedidos(lista))return;
+  try{salvarClienteAutomatico()}catch(e){}
+  alert(msg);edicao=null;limparTudo();mostrarEdicao();go('pedidos');
+};
+function setVal(id,v){var e=$(id);if(e)e.value=v==null?'':v}
+function restaurarDiaMaoObra(d){
+  addDiaInstalacao();var dias=document.querySelectorAll('#diasInstalacao .install-day'),day=dias[dias.length-1];if(!day)return;
+  var dt=day.querySelector('.install-date');if(dt)dt.value=d.data||'';
+  var rel=function(kind,o){var box=day.querySelector('[data-clock="'+kind+'"]');if(!box||!o)return;box.querySelector('[data-clock-h]').value=String(Number(o.hora)||0);box.querySelector('[data-clock-m]').value=String(Number(o.minuto)||0)};
+  var dsl=d.deslocamento||{};rel('saidaIda',dsl.saidaParaObra);rel('chegadaIda',dsl.chegadaNaObra);rel('saidaVolta',dsl.saidaDaObra);rel('chegadaVolta',dsl.chegadaNaEmpresa);
+  (d.funcionarios||[]).forEach(function(f){var chk=[].find.call(day.querySelectorAll('.install-checks input'),function(x){return x.value===f.funcionario});if(chk&&!chk.checked){chk.checked=true;toggleInstaladorDia(chk)}});
+  var ob=day.querySelector('.install-day-obs');if(ob)ob.value=d.observacao||'';
+  if(Array.isArray(d.etapas)&&d.etapas.length){
+    day.querySelectorAll('.stage-row').forEach(function(r){r.remove()});
+    d.etapas.forEach(function(et){addEtapaInstalacao(day.querySelector('.add-stage'));var rows=day.querySelectorAll('.stage-row'),r=rows[rows.length-1];r.querySelector('.stage-description').value=et.descricao||'';r.querySelector('.stage-status').value=et.situacao||'Em andamento'});
+  }
+}
+function carregarPedido(p){
+  edicao=null;limparTudo();
+  // 1. Dados do pedido
+  ['dataPedido','previsaoEntrega','cliente','documento','cidadeCliente','ruaCliente','bairroCliente','numeroCliente','telefone','email','previsao','equipe','prioridade','obsGeral','pagamentoObs'].forEach(function(id){if(p[id]!=null)setVal(id,p[id])});
+  if(!p.dataPedido&&p.data)setVal('dataPedido',String(p.data).slice(0,10));
+  setVal('numero',p.numero||nextNum());
+  // 2. Medidas em loco
+  itens.innerHTML='';var its=Array.isArray(p.itens)?p.itens:[];if(its.length)its.forEach(function(it){addItem(it||{})});else addItem();
+  // 3. Componentes e cubagem
+  var comps=p.componentes||{};Object.keys(compState).forEach(function(k){delete compState[k]});
+  Object.keys(comps).forEach(function(k){compState[k]=Object.assign(defaultComp(),comps[k]||{})});
+  var cubs=p.cubagem||{};Object.keys(cubeState).forEach(function(k){delete cubeState[k]});
+  Object.keys(cubs).forEach(function(k){if(cubs[k]&&Array.isArray(cubs[k].rows))cubeState[k]=JSON.parse(JSON.stringify(cubs[k]))});
+  renderComponentes();
+  // 5. Gastos com instalação
+  var gi=$('listaGastosInstalacao');if(gi){gi.innerHTML='';var g=(p.gastosGeraisInstalacao&&p.gastosGeraisInstalacao.itens)||[];if(g.length)g.forEach(function(x){addGastoInstalacaoItem(x.descricao||'',x.valor||'',x.categoria||'outros')});else addGastoInstalacaoItem();calcGastosGeraisInstalacao()}
+  // 6. Mão de obra
+  var ib=$('diasInstalacao');if(ib){ib.innerHTML='';diaInstalacaoSeq=0;var dias=(p.gastosInstalacao&&p.gastosInstalacao.dias)||[];if(dias.length)dias.forEach(restaurarDiaMaoObra);else addDiaInstalacao();calcGastosInstalacao()}
+  // 6.1 Mão de obra interna
+  tdmMoiSet(p.maoObraInterna||[]);
+  // Campos personalizados
+  var cp=p.camposPersonalizados||{};Object.keys(cp).forEach(function(sec){var panel=document.querySelector('#novo .panel[data-section-key="'+sec+'"]');if(!panel)return;var vals=cp[sec]||{};Object.keys(vals).forEach(function(id){var el=panel.querySelector('[data-custom="'+CSS.escape(id)+'"]');if(!el||el.type==='file')return;var v=vals[id];if(el.type==='checkbox')el.checked=!!v;else if(el.multiple&&Array.isArray(v))[].forEach.call(el.options,function(o){o.selected=v.indexOf(o.value)>=0});else el.value=v==null?'':v});applyCustomLogic(panel)});
+  // Custos adicionais estimados / orçamento fixado
+  if(window.tdmPrevistoSet)tdmPrevistoSet(p.custosPrevistos||(p.custoEstimadoAdicional?{outros:Number(p.custoEstimadoAdicional)||0}:{}));
+  if(window.tdmOrcamentoCarregar)window.tdmOrcamentoCarregar();
+  // 7. Formação do preço
+  var fv=p.formacaoVenda||{},pct=function(n){n=Number(n)||0;return n?n.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})+'%':''};
+  setVal('margemVendaPct',pct(fv.margemPct));setVal('impostoVendaPct',pct(fv.impostoPct));
+  var o=$('outrosAcrescimosVenda');if(o){o.dataset.raw=String(Number(fv.outros)||0);o.value=vendaBRL(Number(fv.outros)||0)}
+  updateResumoCustosPedido();
+  var salvo=Number(fv.valorVenda)||num(p.financeiro&&p.financeiro.total);
+  if(salvo>0&&Math.abs(salvo-vendaMoneyValue('valorVendaFinal'))>0.005){var vf=$('valorVendaFinal');vf.dataset.raw=String(salvo);vf.value=vendaBRL(salvo);recalcularMargemPorVenda()}
+  // 8. Financeiro
+  var cpg=p.condicaoPagamento||{};
+  if(cpg.tipo)setVal('payCondicao',cpg.tipo);setVal('payEntradaValor',cpg.entradaValor?payBRL(cpg.entradaValor):'');if(cpg.numeroParcelas)setVal('payNumParcelas',cpg.numeroParcelas);
+  setVal('payDataEntrada',cpg.dataEntrada||cpg.primeiroVencimento||hojeISO());setVal('payIntervaloDias',cpg.intervaloDias||cpg.intervalo||'30');
+  limparPagamentos();(Array.isArray(p.pagamentos)?p.pagamentos:[]).forEach(function(x){window.addPagamentoV89(Object.assign({},x,{tipo:x.tipo||'parcela',valor:Number(x.valor)||0,recebido:Number(x.recebido)||0}))});
+  renumerarPagamentosV89();calcPagamentos();
+  edicao={numero:p.numero,cliente:p.cliente||''};mostrarEdicao();
+}
+window.tdmEditarPedido=function(i){
+  var lista=lerPedidos(),p=lista[i];if(!p)return;pedidos=lista;
+  if(edicao&&String(edicao.numero)===String(p.numero)){go('novo');window.scrollTo({top:0,behavior:'smooth'});return}
+  if(temDadosNaTela()&&!confirm('Abrir o pedido '+(p.numero||'')+' para editar?\n\nOs dados que estão na tela Criar Pedido e não foram salvos serão substituídos.'))return;
+  try{carregarPedido(p)}catch(e){console.error(e);alert('Não foi possível abrir todos os dados deste pedido: '+e.message)}
+  go('novo');window.scrollTo({top:0,behavior:'smooth'});
+};
+window.tdmExcluirPedido=function(i){
+  var lista=lerPedidos(),p=lista[i];if(!p)return;
+  if(!confirm('Excluir o pedido '+(p.numero||'')+(p.cliente?' de '+p.cliente:'')+'?\n\nEssa ação não pode ser desfeita.'))return;
+  lista.splice(i,1);if(!gravarPedidos(lista))return;
+  try{localStorage.removeItem('tdm_orcamento_fechado_v140_'+p.numero)}catch(e){}
+  if(edicao&&String(edicao.numero)===String(p.numero)){edicao=null;limparTudo();mostrarEdicao()}
+  else if(!edicao)setVal('numero',nextNum());
+  renderLista();
+};
+excluir=window.tdmExcluirPedido;
+renderLista=function(){
+  var tb=$('lista');if(!tb)return;var lista=lerPedidos();pedidos=lista;
+  var q=(($('buscaPedidos')||{}).value||'').toLowerCase().trim();
+  var linhas=lista.map(function(p,i){return {p:p||{},i:i}}).filter(function(x){var p=x.p;return !q||[p.numero,p.cliente,p.cidadeCliente,p.cidade,p.telefone,p.documento].some(function(v){return String(v||'').toLowerCase().indexOf(q)>=0})}).reverse();
+  var c=$('contagemPedidos');if(c)c.textContent=lista.length?(linhas.length===lista.length?lista.length+' pedido(s)':linhas.length+' de '+lista.length+' pedido(s)'):'';
+  if(!linhas.length){tb.innerHTML='<tr><td colspan="8" class="muted">'+(lista.length?'Nenhum pedido encontrado para essa busca.':'Nenhum pedido salvo ainda.')+'</td></tr>';return}
+  var dataBR=function(v){v=String(v||'').slice(0,10);return /^\d{4}-\d{2}-\d{2}$/.test(v)?v.split('-').reverse().join('/'):'-'};
+  tb.innerHTML=linhas.map(function(x){var p=x.p,valor=num(p.formacaoVenda&&p.formacaoVenda.valorVenda)||num(p.financeiro&&p.financeiro.total),ed=edicao&&String(edicao.numero)===String(p.numero),st=p.status&&p.status!=='undefined'?p.status:'Salvo';
+    return '<tr'+(ed?' class="ped-editando"':'')+'><td><b>'+escH(p.numero||'-')+'</b>'+(ed?'<small>em edição</small>':'')+'</td><td data-r="Data">'+dataBR(p.dataPedido||p.data||p.salvoEm)+'</td><td data-r="Cliente">'+escH(p.cliente||'-')+(p.telefone?'<small>'+escH(p.telefone)+'</small>':'')+'</td><td data-r="Cidade">'+escH(p.cidadeCliente||p.cidade||'-')+'</td><td data-r="Portas">'+((p.itens||[]).length)+'</td><td data-r="Valor">'+(valor?reais(valor):'-')+'</td><td><span class="badge">'+escH(st)+'</span></td><td><div class="ped-acoes"><button type="button" class="primary" onclick="tdmEditarPedido('+x.i+')">✏️ Editar</button><button type="button" class="danger" onclick="tdmExcluirPedido('+x.i+')">🗑 Excluir</button></div></td></tr>'}).join('');
+};
+
+/* ============ Topo da tela: botão Novo pedido e aviso de edição ============ */
+(function montarTopo(){
+  var top=document.querySelector('.main .top');
+  if(top&&!$('tdmBtnNovoPedido')){var box=document.createElement('div');box.className='tdm-top-acoes';box.innerHTML='<button type="button" class="primary" id="tdmBtnNovoPedido">＋ Novo pedido</button>';var pill=top.querySelector('.pill');top.insertBefore(box,pill||null);$('tdmBtnNovoPedido').onclick=function(){tdmNovoPedido(true)}}
+  var sec=$('novo');
+  if(sec&&!$('tdmEditBanner')){var b=document.createElement('div');b.id='tdmEditBanner';b.innerHTML='<span>✏️ Editando o pedido <b data-ed-num></b><span data-ed-cli></span>. Ao clicar em <b>Salvar pedido</b>, este pedido será atualizado.</span><button type="button" class="secondary">Cancelar edição</button>';sec.insertBefore(b,sec.firstChild);b.querySelector('button').onclick=function(){tdmNovoPedido(true)}}
+})();
+var goOriginal=go;
+go=function(id){var r=goOriginal.apply(this,arguments);var btn=$('tdmBtnNovoPedido');if(btn)btn.style.display=id==='novo'?'':'none';mostrarEdicao();return r};
+
+/* Etiqueta de versão (para conferir se o navegador abriu o arquivo novo) */
+(function(){var txt='Versão 195 · 26/11/2026';var css=document.createElement('style');css.textContent='.tdm-versao{font-size:11px;color:#9fb8b4;padding:14px 12px 0;letter-spacing:.3px}#tdmDrawer .tdm-versao{color:#5d7378;padding:4px 2px}@media(max-width:900px){.side>.tdm-versao{display:none}}';document.head.appendChild(css);var s=document.querySelector('.app .side');if(s&&!s.querySelector('.tdm-versao')){var d=document.createElement('div');d.className='tdm-versao';d.textContent=txt;s.appendChild(d)}var dp=document.querySelector('#tdmDrawer .d-panel');if(dp&&!dp.querySelector('.tdm-versao')){var e=document.createElement('div');e.className='tdm-versao';e.textContent=txt;dp.appendChild(e)}})();
+/* Estado inicial */
+renderComponentes();tdmMoiCalcular();renderLista();
+var ativo=document.querySelector('.section.active');go(ativo?ativo.id:'novo');
+})();
+</script>
+
