@@ -431,6 +431,10 @@ function compCfg(){
 }
 compCfg();
 function saveComponentConfig(){localStorage.setItem(componentConfigKey,JSON.stringify(componentConfig))}
+const LISTAS_PADRAO={folha:['Slim Lisa','Slim Fresada','Premium Lisa','Premium Fresada','Verniz Lisa','Verniz Fresada','Exclusiva','Madeira maciça Padrão'],batente:['Padrão','Especial','Sob medida','Outro'],vista:['Padrão','Especial','Sob medida','Outro'],fechadura:['Padrão','Banheiro','Externa','Rolete','Digital','Outro'],dobradica:['Padrão','Com anel','Rolamentada','Invisível','Outro'],ferrolho:['Padrão','Emb.','Sobrepor','Reforçado','Outro'],grades:['Padrão','Horizontal','Vertical','Decorativa','Sob medida','Outro'],cores:['Cromado','Preto','Branco','Dourado','Inox','Bronze','Outro']};
+function listaDe(k){let c=compCfg();let a=(c.listas||{})[k];return Array.isArray(a)?a:(LISTAS_PADRAO[k]||[])}
+function opcoesLista(k,sel){let a=[...listaDe(k)];sel=sel||'';if(sel&&!a.includes(sel))a.push(sel);return '<option value="">Selecione</option>'+a.map(o=>`<option value="${esc(o)}" ${o===sel?'selected':''}>${esc(o)}</option>`).join('')}
+function botaoLista(k){return `<button type="button" class="medida-edit" title="Incluir, editar ou excluir opções desta lista" aria-label="Incluir, editar ou excluir opções" data-lista-edit="${k}">⚙</button>`}
 function compLabel(k){return esc((compCfg().labels||{})[k]||k)}
 function medidaKeyFrom(mk){mk=String(mk||'').toLowerCase();return mk.includes('folha')?'folha':mk.includes('batente')?'batente':mk.includes('vista')?'vista':'geral'}
 function medidasDe(key){let c=compCfg();let a=(c.medidasPor||{})[key];return Array.isArray(a)?a:c.medidas}
@@ -451,20 +455,15 @@ function centralSaveCell(tipo,aField,bField,vField,btn){let host=document.getEle
 function centralLoadLine(tipo,aField,bField,vField){let host=document.getElementById('centralComponentes'),a=host.querySelector(`[data-f="${aField}"]`)?.value||'',b=host.querySelector(`[data-f="${bField}"]`)?.value||'',v=host.querySelector(`[data-f="${vField}"]`);if(v){let valor=(a&&b)?centralGet(tipo,a,b):0;v.value=valor?new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(valor):''}}
 function centralRow(nome,tipo,aLabel,aField,aOpts,bLabel,bField,bHtml,vField,vLabel){return `<div class="comp-line comp-four"><div><label>${esc(nome)} · ${esc(aLabel)}</label><select data-f="${aField}">${centralOpts(aOpts,'')}</select></div><div><label>${esc(bLabel)}</label>${bHtml}</div><div></div><div class="central-save-wrap"><div style="flex:1"><label>${esc(vLabel)}</label><input data-f="${vField}" class="comp-money central-expense-money" type="text" inputmode="numeric" placeholder="R$ 0,00" value=""></div><button class="primary central-save-btn" type="button" data-save="${tipo}" data-a="${aField}" data-b="${bField}" data-v="${vField}">Salvar</button><span class="central-status"></span></div></div>`}
 function renderCentralComponentes(){let host=document.getElementById('centralComponentes');if(!host)return;
- const folha=['Selecione','Slim Lisa','Slim Fresada','Premium Lisa','Premium Fresada','Verniz Lisa','Verniz Fresada','Exclusiva','Madeira maciça Padrão'];
- const basico=['Selecione','Padrão','Especial','Sob medida','Outro'];
- const fech=['Selecione','Padrão','Banheiro','Externa','Rolete','Digital','Outro'];
- const dobr=['Selecione','Padrão','Com anel','Rolamentada','Invisível','Outro'];
- const ferr=['Selecione','Padrão','Emb.','Sobrepor','Reforçado','Outro'];
- const grades=['Selecione','Padrão','Horizontal','Vertical','Decorativa','Sob medida','Outro'];
- const cores=['Selecione','Cromado','Preto','Branco','Dourado','Inox','Bronze','Outro'];
+ const S=k=>['Selecione',...listaDe(k)];
+ const folha=S('folha'),basico=S('batente'),vistaL=S('vista'),fech=S('fechadura'),dobr=S('dobradica'),ferr=S('ferrolho'),grades=S('grades'),cores=S('cores');
  const trilho=['Selecione','Padrão','Alumínio','Aço','Inox','Outro'];
  const rold=['Selecione','Simples','Dupla','Reforçada','Outro'];
  const medida=(f)=>medidaSelect(f,{});
  host.innerHTML=`
  ${compCfg().visible.folha?centralRow(compCfg().labels.folha,'folha',compCfg().labels.modelo,'ccFolhaModelo',folha,compCfg().labels.medida,'ccFolhaMedida',medida('ccFolhaMedida'),'ccFolhaValor',compCfg().labels.valor):''}
  ${compCfg().visible.batente?centralRow(compCfg().labels.batente,'batente',compCfg().labels.modelo,'ccBatenteModelo',basico,compCfg().labels.medida,'ccBatenteMedida',medida('ccBatenteMedida'),'ccBatenteValor',compCfg().labels.valor):''}
- ${compCfg().visible.vista?centralRow(compCfg().labels.vista,'vista',compCfg().labels.modelo,'ccVistaModelo',basico,compCfg().labels.medida,'ccVistaMedida',medida('ccVistaMedida'),'ccVistaValor',compCfg().labels.valor):''}
+ ${compCfg().visible.vista?centralRow(compCfg().labels.vista,'vista',compCfg().labels.modelo,'ccVistaModelo',vistaL,compCfg().labels.medida,'ccVistaMedida',medida('ccVistaMedida'),'ccVistaValor',compCfg().labels.valor):''}
  ${compCfg().visible.fechadura?centralRow(compCfg().labels.fechadura,'fechadura',compCfg().labels.modelo,'ccFechModelo',fech,compCfg().labels.cor,'ccFechCor',`<select data-f="ccFechCor">${centralOpts(cores,'')}</select>`,'ccFechValor',compCfg().labels.valor):''}
  ${compCfg().visible.dobradicas?centralRow(compCfg().labels.dobradicas,'dobradica',compCfg().labels.modelo,'ccDobrModelo',dobr,compCfg().labels.cor,'ccDobrCor',`<select data-f="ccDobrCor">${centralOpts(cores,'')}</select>`,'ccDobrValor',compCfg().labels.valor):''}
  ${compCfg().visible.ferrolho?centralRow(compCfg().labels.ferrolho,'ferrolho',compCfg().labels.modelo,'ccFerrModelo',ferr,compCfg().labels.cor,'ccFerrCor',`<select data-f="ccFerrCor">${centralOpts(cores,'')}</select>`,'ccFerrValor',compCfg().labels.valorUnitario):''}
@@ -504,23 +503,20 @@ function bindExtraTrilhos(box,code){
 }
 function lineMedida(nome,mk,mlabel,vk,r,key){
  const modelKey = key==='folha'?'folhaModelo':key==='batente'?'batenteModelo':'vistaModelo';
- const opts = key==='folha' ? ['Selecione','Slim Lisa','Slim Fresada','Premium Lisa','Premium Fresada','Verniz Lisa','Verniz Fresada','Exclusiva','Madeira maciça Padrão'] : ['Selecione','Padrão','Especial','Sob medida','Outro'];
  const selected=r[modelKey]||'';
- return `<div class="comp-line comp-four"><div><label>${esc(nome)} · ${compLabel('modelo')}</label><select data-f="${modelKey}">${opts.map(o=>`<option value="${o==='Selecione'?'':o}" ${selected===o?'selected':''}>${o}</option>`).join('')}</select></div><div class="medida-cell"><label>${compLabel('medida')}</label>${medidaSelect(mk,r)}<button type="button" class="medida-edit" title="Incluir, editar ou excluir medidas" aria-label="Incluir, editar ou excluir medidas" data-medidas-edit="${key}">⚙</button></div><div><label>${compLabel('quantidade')}</label><select data-f="${key}Qtd">${qtdCompOpts(r[key+'Qtd'])}</select></div><div><label>${compLabel('valor')}</label><input data-f="${vk}" class="comp-money" inputmode="decimal" value="${brlC(r[vk]||0)}"></div></div>`
+ return `<div class="comp-line comp-four"><div class="medida-cell"><label>${esc(nome)} · ${compLabel('modelo')}</label><select data-f="${modelKey}">${opcoesLista(key,selected)}</select>${botaoLista(key)}</div><div class="medida-cell"><label>${compLabel('medida')}</label>${medidaSelect(mk,r)}<button type="button" class="medida-edit" title="Incluir, editar ou excluir medidas" aria-label="Incluir, editar ou excluir medidas" data-medidas-edit="${key}">⚙</button></div><div><label>${compLabel('quantidade')}</label><select data-f="${key}Qtd">${qtdCompOpts(r[key+'Qtd'])}</select></div><div><label>${compLabel('valor')}</label><input data-f="${vk}" class="comp-money" inputmode="decimal" value="${brlC(r[vk]||0)}"></div></div>`
 }
 function lineModeloCor(nome,mk,ck,vk,r){
- const modelos = nome==='Fechadura' ? ['Selecione','Padrão','Banheiro','Externa','Rolete','Digital','Outro'] : ['Selecione','Padrão','Com anel','Rolamentada','Invisível','Outro'];
- const cores = ['Selecione','Cromado','Preto','Branco','Dourado','Inox','Bronze','Outro'];
+ const lk = mk.indexOf('fechadura')===0 ? 'fechadura' : 'dobradica';
  const modeloSel=r[mk]||'', corSel=r[ck]||'';
- return `<div class="comp-line comp-four"><div><label>${esc(nome)} · ${compLabel('modelo')}</label><select data-f="${mk}">${modelos.map(o=>`<option value="${o==='Selecione'?'':o}" ${modeloSel===o?'selected':''}>${o}</option>`).join('')}</select></div><div><label>${compLabel('cor')}</label><select data-f="${ck}">${cores.map(o=>`<option value="${o==='Selecione'?'':o}" ${corSel===o?'selected':''}>${o}</option>`).join('')}</select></div><div><label>${compLabel('quantidade')}</label><select data-f="${mk.replace('Modelo','Qtd')}">${qtdCompOpts(r[mk.replace('Modelo','Qtd')])}</select></div><div><label>${compLabel('valor')}</label><input data-f="${vk}" class="comp-money" inputmode="decimal" value="${brlC(r[vk]||0)}"></div></div>`
+ return `<div class="comp-line comp-four"><div class="medida-cell"><label>${esc(nome)} · ${compLabel('modelo')}</label><select data-f="${mk}">${opcoesLista(lk,modeloSel)}</select>${botaoLista(lk)}</div><div class="medida-cell"><label>${compLabel('cor')}</label><select data-f="${ck}">${opcoesLista('cores',corSel)}</select>${botaoLista('cores')}</div><div><label>${compLabel('quantidade')}</label><select data-f="${mk.replace('Modelo','Qtd')}">${qtdCompOpts(r[mk.replace('Modelo','Qtd')])}</select></div><div><label>${compLabel('valor')}</label><input data-f="${vk}" class="comp-money" inputmode="decimal" value="${brlC(r[vk]||0)}"></div></div>`
 }
 
 function lineModeloCorQtd(nome,mk,ck,qk,vk,r){
- const modelos = nome==='Ferrolho' ? ['Selecione','Padrão','Emb.','Sobrepor','Reforçado','Outro'] : ['Selecione','Padrão','Horizontal','Vertical','Decorativa','Sob medida','Outro'];
- const cores = ['Selecione','Cromado','Preto','Branco','Dourado','Inox','Bronze','Outro'];
+ const lk = mk.indexOf('ferrolho')===0 ? 'ferrolho' : 'grades';
  const modeloSel=r[mk]||'', corSel=r[ck]||'', qtd=Number(r[qk])||1;
  const qtdOpts=Array.from({length:10},(_,i)=>i+1).map(n=>`<option value="${n}" ${qtd===n?'selected':''}>${n}</option>`).join('');
- return `<div class="comp-line comp-four"><div><label>${esc(nome)} · ${compLabel('modelo')}</label><select data-f="${mk}">${modelos.map(o=>`<option value="${o==='Selecione'?'':o}" ${modeloSel===o?'selected':''}>${o}</option>`).join('')}</select></div><div><label>${compLabel('cor')}</label><select data-f="${ck}">${cores.map(o=>`<option value="${o==='Selecione'?'':o}" ${corSel===o?'selected':''}>${o}</option>`).join('')}</select></div><div><label>${compLabel('quantidade')}</label><select data-f="${qk}">${qtdOpts}</select></div><div><label>${compLabel('valorUnitario')}</label><input data-f="${vk}" class="comp-money" inputmode="decimal" value="${brlC(r[vk]||0)}"></div></div>`
+ return `<div class="comp-line comp-four"><div class="medida-cell"><label>${esc(nome)} · ${compLabel('modelo')}</label><select data-f="${mk}">${opcoesLista(lk,modeloSel)}</select>${botaoLista(lk)}</div><div class="medida-cell"><label>${compLabel('cor')}</label><select data-f="${ck}">${opcoesLista('cores',corSel)}</select>${botaoLista('cores')}</div><div><label>${compLabel('quantidade')}</label><select data-f="${qk}">${qtdOpts}</select></div><div><label>${compLabel('valorUnitario')}</label><input data-f="${vk}" class="comp-money" inputmode="decimal" value="${brlC(r[vk]||0)}"></div></div>`
 }
 function lineTrilho(r){const qtd=Number(r.trilhoQtd)||1;const qtdOpts=Array.from({length:10},(_,i)=>i+1).map(n=>`<option value="${n}" ${qtd===n?'selected':''}>${n}</option>`).join('');return `<div class="comp-line correr-only"><div class="comp-name">Trilho</div><div><label>Medida do trilho</label><input data-f="trilhoMedida" class="cm-field" inputmode="decimal" placeholder="Ex.: 200 cm" value="${String(r.trilhoMedida||'').replace('.',',')}${r.trilhoMedida?' cm':''}"></div><div><label>${compLabel('quantidade')}</label><select data-f="trilhoQtd">${qtdOpts}</select></div><div><label>${compLabel('valorUnitario')}</label><input data-f="trilhoValor" class="comp-money" inputmode="decimal" value="${brlC(r.trilhoValor||0)}"></div></div>`}
 function lineRoldana(r){const qtd=Number(r.roldanaQtd)||1;const qtdOpts=Array.from({length:10},(_,i)=>i+1).map(n=>`<option value="${n}" ${qtd===n?'selected':''}>${n}</option>`).join('');return `<div class="comp-line correr-only"><div class="comp-name">Roldana</div><div><label>Tipo</label><select data-f="roldanaTipo"><option ${r.roldanaTipo==='Simples'?'selected':''}>Simples</option><option ${r.roldanaTipo==='Dupla'?'selected':''}>Dupla</option></select></div><div><label>${compLabel('quantidade')}</label><select data-f="roldanaQtd">${qtdOpts}</select></div><div><label>${compLabel('valorUnitario')}</label><input data-f="roldanaValor" class="comp-money" inputmode="decimal" value="${brlC(r.roldanaValor||0)}"></div></div>`}
@@ -945,11 +941,11 @@ function syncUniversalNativeEditor(){
 }
 function applyNativeEditor(panel){
  if(!panel)return; let key=panel.dataset.sectionKey,cfg=nativeEditorCfg[key]||{},body=panel.querySelector('.panel-body');if(!body)return;
- let seen=new Set();
+ let seen=new Set(),todas=panel.id==='componentesPanel'||!!panel.querySelector('#itens');
  [...body.querySelectorAll('input,select,textarea')].filter(el=>!el.closest('.custom-field')&&!el.closest('#sectionEditor')&&el.type!=='hidden'&&el.type!=='button'&&el.type!=='submit').forEach((el,idx)=>{
    let label=el.closest('div')?.querySelector(':scope > label')||el.previousElementSibling;
    let original=(label&&label.tagName==='LABEL'?label.textContent.trim():'')||el.getAttribute('placeholder')||el.getAttribute('aria-label')||el.getAttribute('data-k')||('Campo '+(idx+1));
-   let id=(el.getAttribute('data-k')||el.getAttribute('data-cf')||original).toLowerCase().replace(/[^a-z0-9áàâãéêíóôõúç]+/gi,'_'); if(seen.has(id))return;seen.add(id);
+   let id=(el.getAttribute('data-k')||el.getAttribute('data-cf')||original).toLowerCase().replace(/[^a-z0-9áàâãéêíóôõúç]+/gi,'_'); if(seen.has(id)&&!todas)return;seen.add(id);
    let c=cfg[id];if(!c)return;
    if(label&&label.tagName==='LABEL'&&c.nome)label.textContent=c.nome;
    let wrap=el.closest('.field')||el.parentElement;if(wrap)wrap.style.display=(c.deleted===true||c.visible===false)?'none':'';
@@ -3940,7 +3936,7 @@ function salvarMedidas(){
   [].forEach.call(document.querySelectorAll('#mmLista input'),function(x){var v=normMedida(x.value);if(!v)return;var o=x.getAttribute('data-mm-orig');if(o&&o!==v)renomear[o]=v;if(nova.indexOf(v)<0)nova.push(v)});
   nova.sort(function(a,b){return Number(a)-Number(b)});
   var c=compCfg();c.medidasPor=c.medidasPor||{};c.medidasPor[mmChave]=nova;saveComponentConfig();limparOverrideMedidas();
-  var campo=mmChave+'Medida';Object.keys(compState).forEach(function(code){var r=compState[code];if(r&&renomear[r[campo]])r[campo]=renomear[r[campo]]});
+  var campo=mmChave+'Medida';Object.keys(compState).forEach(function(code){var r=compState[code];if(r&&renomear[r[campo]])r[campo]=renomear[r[campo]]});if(window.tdmRenomearCentral)tdmRenomearCentral([mmChave],'b',renomear);
   fecharMedidas();renderComponentes();if(typeof renderCentralComponentes==='function'&&$('custosComponentes')&&$('custosComponentes').classList.contains('active'))renderCentralComponentes();
 }
 document.addEventListener('click',function(e){
@@ -4096,7 +4092,7 @@ function limparTudo(){
   limparPagamentos();
   novoPedidoOriginal();
   var s=function(id,v){var e=$(id);if(e)e.value=v};
-  s('payCondicao','personalizado');s('tdmObsGeralCliente','');s('payEntradaValor','');s('payNumParcelas','1');s('payDataEntrada',hojeISO());s('payIntervaloDias','30');s('pagamentoObs','');
+  s('payCondicao','personalizado');s('tdmObsGeralCliente','');try{localStorage.removeItem('tdm_obs_geral_cliente_v131')}catch(e){}s('payEntradaValor','');s('payNumParcelas','1');s('payDataEntrada',hojeISO());s('payIntervaloDias','30');s('pagamentoObs','');
   if(window.tdmPrevistoSet)tdmPrevistoSet({});
   if(window.tdmOrcamentoCarregar)window.tdmOrcamentoCarregar();
   tdmMoiSet([]);
@@ -4137,7 +4133,7 @@ salvarPedido=function(){
   var p=coletarPedido(),lista=lerPedidos(),msg;
   if(edicao){
     var i=lista.findIndex(function(x){return String(x.numero)===String(edicao.numero)});
-    if(i>=0){p.status=lista[i].status&&lista[i].status!=='undefined'?lista[i].status:'Salvo';p.criadoEm=lista[i].criadoEm||lista[i].salvoEm;p.atualizadoEm=p.salvoEm;lista[i]=p;msg='Pedido '+p.numero+' atualizado.'}
+    if(i>=0){p.status=lista[i].status&&lista[i].status!=='undefined'?lista[i].status:'Salvo';p.criadoEm=lista[i].criadoEm||lista[i].salvoEm;p.atualizadoEm=p.salvoEm;if(lista[i].compras)p.compras=lista[i].compras;lista[i]=p;msg='Pedido '+p.numero+' atualizado.'}
     else{lista.push(p);msg='Pedido '+p.numero+' salvo.'}
   }else{
     if(lista.some(function(x){return String(x.numero)===String(p.numero)})){pedidos=lista;p.numero=nextNum()}
@@ -4239,7 +4235,7 @@ var goOriginal=go;
 go=function(id){var r=goOriginal.apply(this,arguments);var btn=$('tdmBtnNovoPedido');if(btn)btn.style.display=id==='novo'?'':'none';mostrarEdicao();return r};
 
 /* Etiqueta de versão (para conferir se o navegador abriu o arquivo novo) */
-var TDM_VERSAO=197;
+var TDM_VERSAO=200;
 (function(){var txt='Versão '+TDM_VERSAO+' · 27/11/2026';var css=document.createElement('style');css.textContent='.tdm-versao{font-size:11px;color:#9fb8b4;padding:14px 12px 0;letter-spacing:.3px}#tdmDrawer .tdm-versao{color:#5d7378;padding:4px 2px}@media(max-width:900px){.side>.tdm-versao{display:none}}';document.head.appendChild(css);var s=document.querySelector('.app .side');if(s&&!s.querySelector('.tdm-versao')){var d=document.createElement('div');d.className='tdm-versao';d.textContent=txt;s.appendChild(d)}var dp=document.querySelector('#tdmDrawer .d-panel');if(dp&&!dp.querySelector('.tdm-versao')){var e=document.createElement('div');e.className='tdm-versao';e.textContent=txt;dp.appendChild(e)}})();
 /* Aviso de versão nova: o site às vezes continua entregando o arquivo antigo (cache).
    O sistema confere o arquivo publicado e, se houver versão mais nova, mostra um botão para atualizar. */
@@ -4342,12 +4338,14 @@ var ativo=document.querySelector('.section.active');go(ativo?ativo.id:'novo');
   <label class="pd-op"><input type="radio" name="pdModelo" value="cliente" checked><span><b>📄 Orçamento / pedido para o cliente</b><small>Portas, componentes, valor total, condições de pagamento, observações e assinaturas. Sem custos internos.</small></span></label>
   <label class="pd-op"><input type="radio" name="pdModelo" value="completo"><span><b>📋 Relatório completo (uso interno)</b><small>Tudo do pedido com valores: componentes, cubagem, instalação, mão de obra, custos, formação do preço, previsto × lançado e parcelas.</small></span></label>
   <label class="pd-op"><input type="radio" name="pdModelo" value="fabrica"><span><b>🏭 Ordem de produção (fábrica)</b><small>Medidas, componentes, cubagem e fotos para a produção. Sem nenhum valor.</small></span></label>
+  <label class="pd-op"><input type="radio" name="pdModelo" value="compra"><span><b>🛒 Pedido de compra (fornecedor)</b><small>Junta os componentes e a madeira de todas as portas. Você escolhe o fornecedor, os itens e as quantidades.</small></span></label>
   <div class="pd-label">Orientação da página</div>
   <div class="pd-orient">
    <label class="pd-op"><input type="radio" name="pdOrient" value="retrato" checked><i class="pd-ico r"></i><span><b>Retrato</b><small>A4 em pé</small></span></label>
    <label class="pd-op"><input type="radio" name="pdOrient" value="paisagem"><i class="pd-ico p"></i><span><b>Paisagem</b><small>A4 deitado</small></span></label>
   </div>
   <label class="pd-chk"><input type="checkbox" id="pdFotos" checked> Incluir as fotos da medida em loco</label>
+  <div class="pd-compra" id="pdCompra" hidden></div>
   <p class="pd-dica">Na janela que abrir, escolha <b>Salvar como PDF</b> (ou a impressora). Para sair com as cores do cabeçalho, deixe marcado <b>Gráficos de plano de fundo</b> em “Mais configurações”.</p>
  </div>
  <div class="pd-foot"><button type="button" class="secondary" data-pd="fechar">Fechar</button><button type="button" class="secondary" data-pd="novo" id="pdNovo" hidden>＋ Novo pedido</button><button type="button" class="primary" data-pd="gerar">📄 Gerar PDF</button></div>
@@ -4397,18 +4395,18 @@ renderLista=function(){
   host.innerHTML='<table class="pl-tabela"><thead><tr><th>Pedido</th><th>Cliente</th><th>Portas</th><th>Valor</th><th>Situação</th><th style="text-align:right">Ações</th></tr></thead><tbody>'+linhas.map(function(x){
     var p=x.p,v=valorPedido(p),r=recebidoPedido(p),st=statusDe(p),ed=editNum&&String(editNum)===String(p.numero),pc=v?Math.min(100,Math.round(r/v*100)):0;
     return '<tr'+(ed?' class="pl-editando"':'')+'>'+
-      '<td class="pl-num"><b>'+esc(p.numero||'—')+'</b><small>'+(dataBR(p.dataPedido||p.data||p.salvoEm)||'sem data')+(ed?' · em edição':'')+'</small></td>'+
+      '<td class="pl-num"><b>'+esc(p.numero||'—')+'</b><small>'+(dataBR(p.dataPedido||p.data||p.salvoEm)||'sem data')+(ed?' · em edição':'')+'</small>'+((p.compras||[]).length?'<small>🛒 '+p.compras.length+(p.compras.length>1?' pedidos de compra':' pedido de compra')+'</small>':'')+'</td>'+
       '<td class="pl-cli"><b>'+esc(p.cliente||'—')+'</b><small>'+esc([p.telefone,p.cidadeCliente||p.cidade].filter(Boolean).join(' · '))+'</small></td>'+
       '<td>'+((p.itens||[]).length)+'</td>'+
       '<td class="pl-valor"><b>'+(v?R(v):'—')+'</b>'+(v?'<div class="pl-bar"><i style="width:'+pc+'%"></i></div><small>Recebido '+R(r)+' ('+pc+'%)</small>':'')+'</td>'+
       '<td><select class="pl-status '+statusClasse(st)+'" data-i="'+x.i+'" aria-label="Situação do pedido">'+STATUS.map(function(s){return '<option'+(s[0]===st?' selected':'')+'>'+s[0]+'</option>'}).join('')+'</select></td>'+
-      '<td><div class="pl-acoes"><button type="button" class="primary" data-a="editar" data-i="'+x.i+'">✏️ Editar</button><button type="button" class="pl-pdf" data-a="pdf" data-i="'+x.i+'">📄 PDF</button><button type="button" class="danger" data-a="excluir" data-i="'+x.i+'">🗑 Excluir</button></div></td></tr>';
+      '<td><div class="pl-acoes"><button type="button" class="primary" data-a="editar" data-i="'+x.i+'">✏️ Editar</button><button type="button" class="pl-pdf" data-a="pdf" data-i="'+x.i+'">📄 PDF</button><button type="button" class="pl-compra" data-a="compra" data-i="'+x.i+'" title="Gerar pedido de compra">🛒 Compra</button><button type="button" class="danger" data-a="excluir" data-i="'+x.i+'">🗑 Excluir</button></div></td></tr>';
   }).join('')+'</tbody></table>';
 };
 (function ligarLista(){
   var host=$('lista');if(!host)return;
   host.addEventListener('click',function(e){var b=e.target.closest('[data-a]');if(!b)return;var i=Number(b.getAttribute('data-i')),a=b.getAttribute('data-a');
-    if(a==='editar')tdmEditarPedido(i);else if(a==='excluir')tdmExcluirPedido(i);else if(a==='pdf'){var p=lerPedidos()[i];if(p)abrirPDF(p,false)}});
+    if(a==='editar')tdmEditarPedido(i);else if(a==='excluir')tdmExcluirPedido(i);else if(a==='pdf'||a==='compra'){var p=lerPedidos()[i];if(p)abrirPDF(p,false,a==='compra'?'compra':null)}});
   host.addEventListener('change',function(e){var s=e.target.closest('.pl-status');if(!s)return;var lista=lerPedidos(),i=Number(s.getAttribute('data-i'));if(!lista[i])return;lista[i].status=s.value;lista[i].atualizadoEm=new Date().toISOString();
     try{localStorage.setItem(PED_KEY,JSON.stringify(lista))}catch(err){alert('Não foi possível salvar a situação.');return}renderLista()});
   ['plFiltroStatus','plFiltroMes'].forEach(function(id){var el=$(id);if(el)el.addEventListener('change',renderLista)});
@@ -4428,6 +4426,7 @@ function abrirPDF(p,aposSalvar){
   var m=document.querySelector('input[name=pdModelo][value="'+(pref.modelo||'cliente')+'"]');if(m)m.checked=true;
   var o=document.querySelector('input[name=pdOrient][value="'+(pref.orient||'retrato')+'"]');if(o)o.checked=true;
   $('pdFotos').checked=pref.fotos!==false;
+  if(window.tdmCompraPreparar)tdmCompraPreparar(p,arguments[2]);
   $('tdmPdfDlg').classList.add('open');
 }
 function fecharPDF(){$('tdmPdfDlg').classList.remove('open');pdPedido=null}
@@ -4438,8 +4437,10 @@ $('tdmPdfDlg').addEventListener('click',function(e){
   else if(a==='novo'){fecharPDF();tdmNovoPedido(false);go('novo');window.scrollTo({top:0})}
   else if(a==='gerar'&&pdPedido){
     var op={modelo:(document.querySelector('input[name=pdModelo]:checked')||{}).value||'cliente',orient:(document.querySelector('input[name=pdOrient]:checked')||{}).value||'retrato',fotos:$('pdFotos').checked};
-    try{localStorage.setItem('tdm_pdf_pref',JSON.stringify(op))}catch(err){}
-    imprimir(montarDocumento(pdPedido,op),'Pedido '+(pdPedido.numero||'')+(pdPedido.cliente?' - '+pdPedido.cliente:''));
+    if(op.modelo==='compra'){var ex=window.tdmOpcoesCompra&&tdmOpcoesCompra();if(!ex)return;Object.assign(op,ex)}
+    else{try{localStorage.setItem('tdm_pdf_pref',JSON.stringify(op))}catch(err){}}
+    imprimir(montarDocumento(pdPedido,op),op.modelo==='compra'?'Pedido de compra '+op.numeroCompra+(op.fornecedor&&op.fornecedor.nome?' - '+op.fornecedor.nome:''):'Pedido '+(pdPedido.numero||'')+(pdPedido.cliente?' - '+pdPedido.cliente:''));
+    if(op.modelo==='compra'&&window.tdmRegistrarCompra){tdmRegistrarCompra(pdPedido,op);var pc=$('pcNumero');if(pc&&window.tdmCompraPreparar){setTimeout(function(){tdmCompraPreparar(Object.assign({},pdPedido,{compras:(lerPedidos().find(function(x){return x&&x.numero===pdPedido.numero})||{}).compras}),'compra')},800)}}
   }
 });
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&$('tdmPdfDlg').classList.contains('open'))fecharPDF()});
@@ -4474,9 +4475,10 @@ function nomeColab(k){try{var d=normalizeLaborData();return (d[k]&&d[k].nome)||k
 function hm(min){min=Math.round(Number(min)||0);return Math.floor(min/60)+'h'+String(min%60).padStart(2,'0')}
 function montarDocumento(p,op){
   var modelo=op.modelo,comValores=modelo==='completo',semValores=modelo==='fabrica',paisagem=op.orient==='paisagem';
-  var titulos={cliente:'Orçamento / Pedido',completo:'Relatório completo do pedido',fabrica:'Ordem de produção'};
+  var titulos={cliente:'Orçamento / Pedido',completo:'Relatório completo do pedido',fabrica:'Ordem de produção',compra:'Pedido de compra'};var docNum=modelo==='compra'?(op.numeroCompra||''):(p.numero||'');
   var agora=new Date(),emitido=agora.toLocaleDateString('pt-BR')+' '+agora.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
   var venda=valorPedido(p),corpo='';
+  if(modelo==='compra'){corpo=window.tdmCorpoCompra(p,op)}else{
   // 1. Cliente e pedido
   var endereco=[p.ruaCliente,p.numeroCliente?'nº '+p.numeroCliente:'',p.bairroCliente].filter(Boolean).join(', ');
   var cli=semValores?[['Cliente',p.cliente||'—',1],['Telefone',p.telefone||''],['Cidade',p.cidadeCliente||p.cidade||''],['Endereço da obra',endereco,1]]
@@ -4550,6 +4552,7 @@ function montarDocumento(p,op){
   if(modelo==='cliente')corpo+='<div class="assin"><div><i></i>'+esc(p.cliente||'Cliente')+'<small>Cliente · CPF/CNPJ '+esc(p.documento||'')+'</small></div><div><i></i>'+EMPRESA.nome+'<small>CNPJ '+EMPRESA.cnpj+'</small></div></div><p class="aceite">Declaro estar de acordo com os itens, valores e condições deste '+(p.numero?'pedido nº '+esc(p.numero):'pedido')+'.&nbsp;&nbsp; Local e data: ______________________, ____/____/______</p>';
   if(modelo==='fabrica')corpo+='<div class="assin"><div><i></i>Responsável pela produção<small>Data: ____/____/______</small></div><div><i></i>Conferência / qualidade<small>Data: ____/____/______</small></div></div>';
 
+  }
   var css='@page{size:A4 '+(paisagem?'landscape':'portrait')+';margin:9mm 10mm 11mm}@page{@bottom-right{content:"Página " counter(page) " de " counter(pages);font:8pt Arial,sans-serif;color:#6b7c80}}'+
   '*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}html,body{margin:0;padding:0}body{font:9.5pt/1.4 Arial,Helvetica,sans-serif;color:#1d3236}'+
   '.cab{position:fixed;top:0;left:0;right:0;height:25mm;background:#1b2a22;color:#fff;border-radius:3mm;display:flex;align-items:center;gap:4mm;padding:0 5mm;border-bottom:1.2mm solid #c9a36a}'+
@@ -4563,19 +4566,19 @@ function montarDocumento(p,op){
   '.porta{border:.3mm solid #d5e0e2;border-radius:2mm;margin:0 0 3.5mm;padding:2.6mm 3mm;break-inside:auto}.porta-h,.vao,.sub{break-after:avoid}.fotos,.obs{break-inside:avoid}.porta-h{display:flex;gap:3mm;align-items:baseline;margin-bottom:1.5mm}.porta-h b{background:#0f5d66;color:#fff;border-radius:1.4mm;padding:.6mm 2.2mm;font-size:9.5pt}.porta-h span{font-weight:700;color:#163036}'+
   '.vao{margin:0 0 2mm;color:#163036}.vao span,.obs span{font-weight:700;color:#0b4249}.sub{font-weight:700;color:#0b4249;margin:2.6mm 0 1.2mm;font-size:9pt}'+
   'table.t{width:100%;border-collapse:collapse;margin:1mm 0;font-size:8.8pt}table.t th{background:#eaf2f2;color:#0b4249;text-align:left;font-size:7.6pt;text-transform:uppercase;letter-spacing:.3px;padding:1.4mm 2mm}table.t td{padding:1.3mm 2mm;border-bottom:.25mm solid #e5ecec}table.t tbody tr:nth-child(even) td{background:#fafcfc}table.t tfoot td{font-weight:700;background:#f4f8f8;border-bottom:0}.r{text-align:right;white-space:nowrap}.c{text-align:center}table.t th.r{text-align:right}table.t th.c{text-align:center}.neg{color:#b23b3b}'+
-  'table.t thead{display:table-header-group}table.t tr{break-inside:avoid}'+
+  'table.t thead{display:table-header-group}table.t tfoot{display:table-row-group}table.t tbody.grp tr:first-child{break-after:avoid}table.t tr{break-inside:avoid}'+
   '.obs{margin-top:1.8mm;background:#fbf8f1;border-left:.8mm solid #c9a36a;padding:1.8mm 2.6mm;border-radius:0 1.5mm 1.5mm 0}'+
   '.fotos{display:grid;grid-template-columns:repeat('+(paisagem?4:3)+',1fr);gap:2mm;margin-top:2mm}.fotos img{width:100%;height:'+(paisagem?'38mm':'42mm')+';object-fit:cover;border-radius:1.5mm;border:.25mm solid #d5e0e2}'+
   '.total{display:flex;justify-content:space-between;align-items:center;margin-top:5mm;background:#1b2a22;color:#fff;border-radius:2mm;padding:3.2mm 5mm;break-inside:avoid;border-left:1.6mm solid #c9a36a}.total span{font-size:9pt;text-transform:uppercase;letter-spacing:1px;color:#e6dccb}.total b{font-size:16pt}'+
   '.assin{display:grid;grid-template-columns:1fr 1fr;gap:14mm;margin-top:13mm;break-inside:avoid}.assin div{text-align:center;font-weight:700;color:#163036}.assin i{display:block;border-top:.3mm solid #1b2a22;margin-bottom:1.5mm}.assin small{display:block;font-weight:400;color:#6b7c80;font-size:7.8pt}'+
   '.aceite{font-size:8pt;color:#5d7075;margin-top:5mm;text-align:center}.vazio{color:#6b7c80}';
   var tituloDoc=titulos[modelo]||'Pedido';
-  return '<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>'+esc(tituloDoc+' '+(p.numero||'')+(p.cliente?' - '+p.cliente:''))+'</title><style>'+css+'</style></head><body>'+
-    '<header class="cab">'+(LOGO?'<img src="'+LOGO+'" alt="">':'')+'<div class="emp"><b>'+EMPRESA.nome+'</b><small>CNPJ '+EMPRESA.cnpj+'<br>'+EMPRESA.endereco+' · '+EMPRESA.cidade+' · CEP '+EMPRESA.cep+'</small></div><div class="doc"><span>'+esc(tituloDoc)+'</span><b>'+esc(p.numero||'')+'</b><small>Emitido em '+emitido+'</small></div></header>'+
-    '<footer class="rod"><span><b>'+EMPRESA.nome+'</b> · CNPJ '+EMPRESA.cnpj+' · Rua Tifa Paes, 820 · '+EMPRESA.cidade+(paisagem?' · CEP '+EMPRESA.cep:'')+'</span><span style="white-space:nowrap">'+esc(p.numero||'')+' · '+emitido+'</span></footer>'+
+  return '<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>'+esc(tituloDoc+' '+docNum+(modelo==='compra'?((op.fornecedor&&op.fornecedor.nome)?' - '+op.fornecedor.nome:''):(p.cliente?' - '+p.cliente:'')))+'</title><style>'+css+'</style></head><body>'+
+    '<header class="cab">'+(LOGO?'<img src="'+LOGO+'" alt="">':'')+'<div class="emp"><b>'+EMPRESA.nome+'</b><small>CNPJ '+EMPRESA.cnpj+'<br>'+EMPRESA.endereco+' · '+EMPRESA.cidade+' · CEP '+EMPRESA.cep+'</small></div><div class="doc"><span>'+esc(tituloDoc)+'</span><b>'+esc(docNum)+'</b><small>Emitido em '+emitido+'</small></div></header>'+
+    '<footer class="rod"><span><b>'+EMPRESA.nome+'</b> · CNPJ '+EMPRESA.cnpj+' · Rua Tifa Paes, 820 · '+EMPRESA.cidade+(paisagem?' · CEP '+EMPRESA.cep:'')+'</span><span style="white-space:nowrap">'+esc(docNum)+' · '+emitido+'</span></footer>'+
     '<table class="pag"><thead><tr><td></td></tr></thead><tfoot><tr><td></td></tr></tfoot><tbody><tr><td>'+corpo+'</td></tr></tbody></table></body></html>';
 }
-window.tdmMontarPDF=montarDocumento;
+window.tdmMontarPDF=montarDocumento;window.tdmCompLinhas=compLinhas;
 
 /* ---------- Impressão (Salvar como PDF) ---------- */
 function imprimir(html,titulo){
@@ -4594,6 +4597,425 @@ window.tdmImprimirHTML=imprimir;
 /* A caixa "Observações gerais para o PDF do cliente" ficava solta no fim de todas as telas: vai para a tela 9 do pedido. */
 (function(){var box=$('tdmObsGeralClienteBox'),og=$('obsGeral');if(!box||!og)return;var alvo=og.closest('.panel-body')||og.closest('.panel');if(alvo)alvo.appendChild(box);var sm=box.querySelector('small');if(sm)sm.textContent='Aparece no PDF do cliente e no relatório completo. Fica salva junto com o pedido.'})();
 renderLista();
+})();
+</script>
+<style id="tdm-v198-style">
+#tdmListaModal{position:fixed;inset:0;z-index:2147483200;background:#0b2a2e99;display:none;align-items:center;justify-content:center;padding:16px}
+#tdmListaModal.open{display:flex}
+#tdmListaModal .lm-box{background:#fff;border-radius:16px;width:min(460px,100%);max-height:90vh;overflow:auto;box-shadow:0 20px 60px #0004;color:#173b40}
+#tdmListaModal .lm-head{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:14px 16px;border-bottom:1px solid #e3ecec;position:sticky;top:0;background:#fff}
+#tdmListaModal .lm-head b{font-size:16px}
+#tdmListaModal .lm-body{padding:14px 16px;display:grid;gap:8px}
+#tdmListaModal .lm-row{display:grid;grid-template-columns:minmax(0,1fr) 40px;gap:8px;align-items:center}
+#tdmListaModal input{width:100%;box-sizing:border-box;padding:10px;border:1px solid #c9d8da;border-radius:10px;font-size:15px}
+#tdmListaModal .lm-del{height:40px;border:0;border-radius:10px;background:#fff0f0;color:#a23a3a;font-size:16px;cursor:pointer}
+#tdmListaModal .lm-add{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:6px;padding-top:12px;border-top:1px dashed #d7e1e6}
+#tdmListaModal .lm-foot{display:flex;gap:8px;justify-content:flex-end;padding:12px 16px;border-top:1px solid #e3ecec;position:sticky;bottom:0;background:#fff}
+#tdmListaModal .lm-nota{font-size:12px;color:#5d7378;line-height:1.45}
+#componentes .comp-money.comp-auto{background:#f0f9f4;border-color:#9fd3b4}
+#componentes .comp-line>div:has(>.preco-dica){position:relative}#componentes .preco-dica{position:absolute;left:2px;top:100%;margin-top:1px;font-size:10.5px;color:#15803d;font-weight:700;white-space:nowrap}#componentes .preco-dica:empty{display:none}
+#listaGastosInstalacao:empty:before{content:'Nenhum gasto lançado ainda. Clique em “+ Adicionar gasto” para incluir combustível, alimentação, frete, mão de obra terceirizada ou outros.';display:block;margin-top:10px;padding:12px 14px;border:1px dashed #c9d8da;border-radius:12px;color:#5d7378;font-size:13px;background:#fff}
+</style>
+<div id="tdmListaModal" role="dialog" aria-modal="true" aria-labelledby="lmTitulo"><div class="lm-box"><div class="lm-head"><b id="lmTitulo">Lista</b><button type="button" class="secondary" data-lm="fechar">Fechar</button></div><div class="lm-body" id="lmCorpo"></div><div class="lm-foot"><button type="button" class="secondary" data-lm="fechar">Cancelar</button><button type="button" class="primary" data-lm="salvar">Salvar lista</button></div></div></div>
+<script id="tdm-v198-componentes">
+/* TDM v198
+   1 Preço puxado da Central de Custos ao escolher modelo + medida (ou modelo + cor)
+   2 Listas de modelos e cores iguais em todas as portas (P01, P02...) e na Central, com ⚙ para incluir/editar/excluir
+   4 Gastos com instalação: botão Adicionar sempre funcional e com aviso de erro
+   + Compartilhar aplicativo envia o arquivo original (não a tela já modificada) */
+(function(){
+'use strict';
+var $=function(id){return document.getElementById(id)};
+var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+var slug=function(s){return String(s||'').toLowerCase().replace(/[^a-z0-9áàâãéêíóôõúç]+/gi,'_')};
+var NOMES={folha:'Folha de porta',batente:'Batente',vista:'Vista',fechadura:'Fechadura',dobradica:'Dobradiças',ferrolho:'Ferrolho',grades:'Grades',cores:'Cores'};
+var CAMPO_MODELO={folha:'folhaModelo',batente:'batenteModelo',vista:'vistaModelo',fechadura:'fechaduraModelo',dobradica:'dobradicaModelo',ferrolho:'ferrolhoModelo',grades:'gradesModelo'};
+var CAMPOS_COR=['fechaduraCor','dobradicaCor','ferrolhoCor','gradesCor','roldanaCor'];
+var TIPOS_COR=['fechadura','dobradica','ferrolho','grades','roldana'];
+function nomeLista(k){var L=compCfg().labels||{};return k==='cores'?'Cores':(k==='dobradica'?L.dobradicas:L[k])||NOMES[k]||k}
+
+/* ---------- Central: renomear chaves de preço quando um nome muda ---------- */
+window.tdmRenomearCentral=function(tipos,parte,mapa){
+  if(!mapa||!Object.keys(mapa).length)return;var mudou=false,novo={};
+  Object.keys(centralComp).forEach(function(k){var p=k.split('|');if(tipos.indexOf(p[0])>=0){var i=parte==='a'?1:2;if(mapa[p[i]]){p[i]=mapa[p[i]];mudou=true}}var nk=p.join('|');if(!(nk in novo)||!novo[nk])novo[nk]=centralComp[k]});
+  if(mudou){centralComp=novo;localStorage.setItem(centralCompKey,JSON.stringify(centralComp))}
+};
+
+/* ---------- Absorve listas editadas pelo "Editar seção" (Componentes e Central) para a lista única ---------- */
+function paineisComp(){var a=[];var pc=$('componentesPanel');if(pc&&pc.dataset.sectionKey)a.push(pc);var cc=$('centralComponentes');var pcc=cc&&cc.closest('.panel[data-section-key]');if(pcc)a.push(pcc);return a}
+function absorverListas(){
+  var c=compCfg(),L=c.labels,mudouCfg=false,mudouNat=false;c.listas=c.listas||{};
+  var mapa={folha:slug(L.folha+' · '+L.modelo),batente:slug(L.batente+' · '+L.modelo),vista:slug(L.vista+' · '+L.modelo),fechadura:slug(L.fechadura+' · '+L.modelo),dobradica:slug(L.dobradicas+' · '+L.modelo),ferrolho:slug(L.ferrolho+' · '+L.modelo),grades:slug(L.grades+' · '+L.modelo),cores:slug(L.cor)};
+  var achados={};
+  paineisComp().forEach(function(panel){
+    var cfg=nativeEditorCfg[panel.dataset.sectionKey];if(!cfg)return;
+    Object.keys(mapa).forEach(function(k){var id=mapa[k];if(cfg[id]&&Array.isArray(cfg[id].options)&&cfg[id].options.length){var ops=cfg[id].options.map(function(x){return String(x).trim()}).filter(function(x){return x&&!/^selecion/i.test(x)});achados[k]=(achados[k]||[]).concat(ops);delete cfg[id].options;mudouNat=true}});
+    var idm=slug(L.medida);
+    if(cfg[idm]&&Array.isArray(cfg[idm].options)&&cfg[idm].options.length){var nums=cfg[idm].options.map(function(v){var s=String(v).trim().toLowerCase().replace(/\s*cm\s*$/,'').replace(',','.');var n=Number(s);return s&&isFinite(n)&&n>0?String(n):''}).filter(Boolean);if(nums.length){c.medidasPor=c.medidasPor||{};c.medidasPor.folha=Array.from(new Set(nums));mudouCfg=true}delete cfg[idm].options;mudouNat=true}
+  });
+  Object.keys(achados).forEach(function(k){c.listas[k]=Array.from(new Set(achados[k]));mudouCfg=true});
+  if(mudouCfg)saveComponentConfig();if(mudouNat)saveNativeEditor();
+  return mudouCfg||mudouNat;
+}
+var syncOriginal=syncUniversalNativeEditor;
+syncUniversalNativeEditor=function(){var r=syncOriginal.apply(this,arguments);if(editingPanel&&paineisComp().indexOf(editingPanel)>=0&&absorverListas()){setTimeout(function(){renderComponentes();renderCentralComponentes()},0)}return r};
+
+/* ---------- Gerenciar lista (⚙ ao lado de Modelo e Cor) ---------- */
+var lmChave=null;
+function lmLinha(v){return '<div class="lm-row"><input data-lm-orig="'+esc(v)+'" value="'+esc(v)+'"><button type="button" class="lm-del" title="Excluir" data-lm="del">🗑</button></div>'}
+function abrirLista(k){
+  lmChave=k;var lista=listaDe(k);
+  $('lmTitulo').textContent=(k==='cores'?'Cores':'Modelos — '+nomeLista(k));
+  $('lmCorpo').innerHTML='<div class="lm-nota">Esta lista vale para todas as portas (P01, P02…) e para a Central de Custos. Ao renomear, os pedidos e os preços já cadastrados acompanham o novo nome.'+(k==='cores'?' As cores são as mesmas para fechadura, dobradiças, ferrolho e grades.':'')+'</div><div id="lmLista">'+lista.map(lmLinha).join('')+'</div><div class="lm-add"><input id="lmNovo" placeholder="'+(k==='cores'?'Nova cor':'Novo modelo')+'"><button type="button" class="primary" data-lm="add">+ Incluir</button></div>';
+  $('tdmListaModal').classList.add('open');setTimeout(function(){$('lmNovo').focus()},50);
+}
+function fecharLista(){$('tdmListaModal').classList.remove('open');lmChave=null}
+function incluirItem(){var i=$('lmNovo'),v=i.value.trim();if(!v){i.focus();return}var ja=[].some.call(document.querySelectorAll('#lmLista input'),function(x){return x.value.trim().toLowerCase()===v.toLowerCase()});if(!ja)$('lmLista').insertAdjacentHTML('beforeend',lmLinha(v));i.value='';i.focus()}
+function salvarLista(){
+  if(!lmChave)return fecharLista();if($('lmNovo').value.trim())incluirItem();
+  var nova=[],ren={};
+  [].forEach.call(document.querySelectorAll('#lmLista input'),function(x){var v=x.value.trim();if(!v)return;var o=x.getAttribute('data-lm-orig');if(o&&o!==v)ren[o]=v;if(nova.indexOf(v)<0)nova.push(v)});
+  var c=compCfg();c.listas=c.listas||{};c.listas[lmChave]=nova;saveComponentConfig();absorverListas();
+  var campos=lmChave==='cores'?CAMPOS_COR:[CAMPO_MODELO[lmChave]];
+  Object.keys(compState).forEach(function(code){var r=compState[code];campos.forEach(function(f){if(r&&ren[r[f]])r[f]=ren[r[f]]})});
+  if(lmChave==='cores')tdmRenomearCentral(TIPOS_COR,'b',ren);else tdmRenomearCentral([lmChave],'a',ren);
+  fecharLista();renderComponentes();renderCentralComponentes();
+}
+document.addEventListener('click',function(e){
+  var b=e.target.closest&&e.target.closest('[data-lista-edit]');if(b){e.preventDefault();abrirLista(b.getAttribute('data-lista-edit'));return}
+  var m=e.target.closest&&e.target.closest('#tdmListaModal [data-lm]');
+  if(m){var a=m.getAttribute('data-lm');if(a==='fechar')fecharLista();else if(a==='salvar')salvarLista();else if(a==='add')incluirItem();else if(a==='del')m.closest('.lm-row').remove();return}
+  if(e.target===$('tdmListaModal'))fecharLista();
+});
+document.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target&&e.target.id==='lmNovo'){e.preventDefault();incluirItem()}if(e.key==='Escape'&&$('tdmListaModal').classList.contains('open'))fecharLista()});
+
+/* ---------- 1. Preço automático pela Central de Custos ---------- */
+var PRECOS=[
+  {tipo:'folha',a:'folhaModelo',b:'folhaMedida',v:'folhaValor'},
+  {tipo:'batente',a:'batenteModelo',b:'batenteMedida',v:'batenteValor'},
+  {tipo:'vista',a:'vistaModelo',b:'vistaMedida',v:'vistaValor'},
+  {tipo:'fechadura',a:'fechaduraModelo',b:'fechaduraCor',v:'fechaduraValor'},
+  {tipo:'dobradica',a:'dobradicaModelo',b:'dobradicaCor',v:'dobradicaValor'},
+  {tipo:'ferrolho',a:'ferrolhoModelo',b:'ferrolhoCor',v:'ferrolhoValor'},
+  {tipo:'grades',a:'gradesModelo',b:'gradesCor',v:'gradesValor'}
+];
+function precoCentral(p,r){return (r[p.a]&&r[p.b])?centralGet(p.tipo,r[p.a],r[p.b]):0}
+// Aplica o preço no estado. Retorna true se mudou.
+function aplicarPreco(p,r,forcar){
+  r.__auto=r.__auto||{};var preco=precoCentral(p,r),cents=Math.round(preco*100);
+  if(preco>0){if(forcar||r.__auto[p.v]||!(Number(r[p.v])>0)){if(Number(r[p.v])!==cents||!r.__auto[p.v]){r[p.v]=cents;r.__auto[p.v]=true;return true}}}
+  else if(r.__auto[p.v]){r[p.v]=0;delete r.__auto[p.v];return true}
+  return false;
+}
+function marcarAuto(box,r){
+  PRECOS.forEach(function(p){var inp=box.querySelector('[data-f="'+p.v+'"]');if(!inp)return;var auto=!!(r.__auto&&r.__auto[p.v]);inp.classList.toggle('comp-auto',auto);inp.title=auto?'Preço da Central de Custos (pode alterar)':'';
+    var dica=inp.parentElement.querySelector('.preco-dica');if(!dica){dica=document.createElement('small');dica.className='preco-dica';inp.insertAdjacentElement('afterend',dica)}
+    dica.textContent=auto?'✓ Preço da Central':((r[p.a]&&r[p.b]&&!precoCentral(p,r))?'Sem preço na Central':'');dica.style.color=auto?'#15803d':'#9a5a0b'});
+}
+var renderOriginal=renderComponentes;
+renderComponentes=function(){
+  Object.keys(compState).forEach(function(code){var r=compState[code];if(r)PRECOS.forEach(function(p){aplicarPreco(p,r,false)})});
+  var res=renderOriginal.apply(this,arguments);
+  document.querySelectorAll('#componentes .comp-door').forEach(function(box){var r=compState[box.dataset.code];if(r)marcarAuto(box,r)});
+  return res;
+};
+(function ligarPrecos(){
+  var host=$('componentes');if(!host)return;
+  host.addEventListener('change',function(e){
+    var f=e.target&&e.target.getAttribute&&e.target.getAttribute('data-f');if(!f)return;
+    var box=e.target.closest('.comp-door');if(!box)return;var code=box.dataset.code,r=compState[code];if(!r)return;
+    var mudou=false;PRECOS.forEach(function(p){if(f===p.a||f===p.b){if(aplicarPreco(p,r,true)){mudou=true;var inp=box.querySelector('[data-f="'+p.v+'"]');if(inp)inp.value=brlC(r[p.v])}}});
+    marcarAuto(box,r);if(mudou)updateCompTotals(code);
+  });
+  host.addEventListener('input',function(e){
+    var f=e.target&&e.target.getAttribute&&e.target.getAttribute('data-f');if(!f||!e.target.classList.contains('comp-money'))return;
+    var box=e.target.closest('.comp-door'),r=box&&compState[box.dataset.code];if(!r)return;
+    if(r.__auto&&r.__auto[f]){delete r.__auto[f];marcarAuto(box,r)}
+  });
+})();
+// Quando um preço é salvo na Central, os pedidos abertos que usam aquele item são atualizados.
+var centralSetOriginal=centralSet;
+centralSet=function(){var r=centralSetOriginal.apply(this,arguments);try{renderComponentes()}catch(e){}return r};
+
+/* ---------- 4. Gastos com instalação ---------- */
+(function(){
+  // Se o "Editar seção" tiver ocultado Descrição, Categoria ou Valor, os lançamentos ficavam sem campos.
+  var painel=$('gastosInstalacaoNovoPanel'),k=painel&&painel.dataset.sectionKey,cfg=k&&nativeEditorCfg[k];
+  if(cfg){var mud=false;['descrição','descricao','categoria','valor_r_'].forEach(function(id){if(cfg[id]&&(cfg[id].deleted||cfg[id].visible===false)){cfg[id].deleted=false;cfg[id].visible=true;mud=true}});if(mud){saveNativeEditor();applyNativeEditor(painel)}}
+  var btn=painel&&[].find.call(painel.querySelectorAll('button'),function(b){return /^\+\s*Adicionar$/.test(b.textContent.trim())});
+  if(btn){btn.textContent='+ Adicionar gasto';btn.removeAttribute('onclick');btn.onclick=function(){tdmAdicionarGasto()}}
+})();
+var addGastoOriginal=addGastoInstalacaoItem;
+addGastoInstalacaoItem=function(){
+  try{
+    if(!$('listaGastosInstalacao')){var p=$('gastosInstalacaoNovoPanel'),b=p&&p.querySelector('.install-expense-box .expense-head');var d=document.createElement('div');d.id='listaGastosInstalacao';if(b)b.insertAdjacentElement('afterend',d)}
+    return addGastoOriginal.apply(this,arguments);
+  }catch(e){console.error(e);alert('Não foi possível adicionar o gasto: '+e.message)}
+};
+window.tdmAdicionarGasto=function(){
+  addGastoInstalacaoItem();
+  var rows=document.querySelectorAll('#listaGastosInstalacao .expense-row'),r=rows[rows.length-1];
+  if(r){[].forEach.call(r.querySelectorAll('.field'),function(f){f.style.display=''});var i=r.querySelector('.expense-desc');if(i){r.scrollIntoView({block:'center',behavior:'smooth'});setTimeout(function(){i.focus()},250)}}
+};
+
+/* ---------- Compartilhar: envia o arquivo original publicado ---------- */
+tdmCompartilharApp=async function(){
+  var button=document.querySelector('.tdm-share-app'),old=button?button.textContent:'';
+  if(!/^https?:$/.test(location.protocol)){alert('Para compartilhar o aplicativo, envie pelo WhatsApp o próprio arquivo index.html (o mesmo que você publica). Aberto direto do computador, o sistema não consegue gerar uma cópia limpa.');return}
+  if(button){button.disabled=true;button.textContent='Preparando arquivo…'}
+  try{
+    var r=await fetch(location.pathname+'?arquivo='+Date.now(),{cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);
+    var html=await r.text(),file=new File([html],'TDM_Gestao.html',{type:'text/html'});
+    if(navigator.share&&(!navigator.canShare||navigator.canShare({files:[file]})))await navigator.share({files:[file],title:'TDM Gestão'});
+    else{var url=URL.createObjectURL(file),a=document.createElement('a');a.href=url;a.download=file.name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url)},60000);alert('Arquivo do aplicativo salvo. No WhatsApp, toque em Anexar > Documento e escolha TDM_Gestao.html.')}
+  }catch(e){if(e.name!=='AbortError')alert('Não foi possível preparar o arquivo: '+e.message)}
+  finally{if(button){button.disabled=false;button.textContent=old}}
+};
+
+/* Estado inicial */
+if(absorverListas()){}
+renderComponentes();if(typeof renderCentralComponentes==='function')renderCentralComponentes();
+})();
+</script>
+<style id="tdm-v199-compra-style">
+#tdmPdfDlg .pd-compra{border:1.5px solid #e6d3a8;background:#fffcf4;border-radius:14px;padding:12px 14px;margin-top:10px}
+#tdmPdfDlg .pd-compra .pc-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#tdmPdfDlg .pd-compra .pc-grid .larg{grid-column:1/-1}
+#tdmPdfDlg .pd-compra label.pc-f{display:block;font-size:11px;font-weight:800;color:#6b5a2e}
+#tdmPdfDlg .pd-compra label.pc-f input,#tdmPdfDlg .pd-compra label.pc-f textarea,#tdmPdfDlg .pd-compra label.pc-f select{display:block;width:100%;box-sizing:border-box;margin-top:4px;padding:9px;border:1px solid #d9c9a3;border-radius:9px;background:#fff;font:inherit;font-weight:400;color:#163036}
+#tdmPdfDlg .pd-compra textarea{min-height:56px;resize:vertical}
+#tdmPdfDlg .pc-itens-h{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:12px 0 6px}
+#tdmPdfDlg .pc-itens-h b{font-size:12px;color:#6b5a2e;text-transform:uppercase;letter-spacing:.3px}
+#tdmPdfDlg .pc-itens-h button{padding:6px 9px;font-size:12px}
+#tdmPdfDlg .pc-itens{display:grid;gap:6px;max-height:260px;overflow:auto;padding-right:2px}
+#tdmPdfDlg .pc-item{display:grid;grid-template-columns:22px minmax(0,1fr) 74px;gap:8px;align-items:center;background:#fff;border:1px solid #ecdfbf;border-radius:10px;padding:8px 9px;cursor:pointer}
+#tdmPdfDlg .pc-item.off{opacity:.5}
+#tdmPdfDlg .pc-item input[type=checkbox]{accent-color:#0f5d66;width:17px;height:17px}
+#tdmPdfDlg .pc-item span{font-size:13px;line-height:1.35}
+#tdmPdfDlg .pc-item small{display:block;color:#7a6a45;font-size:11px}
+#tdmPdfDlg .pc-item input[type=number]{width:100%;box-sizing:border-box;padding:7px;border:1px solid #d9c9a3;border-radius:8px;text-align:center}
+#tdmPdfDlg .pc-vazio{font-size:13px;color:#7a6a45;padding:8px 0}
+#tdmPdfDlg .pc-total{display:flex;justify-content:space-between;font-weight:800;color:#0b4249;margin-top:8px;font-size:14px}
+#pedidos .pl-acoes .pl-compra{background:#eef4fb;color:#1d4f91}
+@media(max-width:560px){#tdmPdfDlg .pd-compra .pc-grid{grid-template-columns:1fr}}
+</style>
+<script id="tdm-v199-pedido-compra">
+/* TDM v199 — Pedido de compra (fornecedor) em PDF com cabeçalho, logo e rodapé.
+   Junta componentes e madeira de todas as portas do pedido, permite escolher fornecedor e itens. */
+(function(){
+'use strict';
+var $=function(id){return document.getElementById(id)};
+var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+var R=function(v){return new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(Number(v)||0)};
+var dataBR=function(v){v=String(v||'').slice(0,10);return /^\d{4}-\d{2}-\d{2}$/.test(v)?v.split('-').reverse().join('/'):''};
+var m3=function(v){return (Number(v)||0).toLocaleString('pt-BR',{minimumFractionDigits:4,maximumFractionDigits:4})+' m³'};
+var PED_KEY='tdm_pedidos_completos';
+function lerPedidos(){try{var a=JSON.parse(localStorage.getItem(PED_KEY)||'[]');return Array.isArray(a)?a:[]}catch(e){return []}}
+function salvo(p){return lerPedidos().find(function(x){return x&&String(x.numero)===String(p&&p.numero)})}
+
+/* ---------- Itens a comprar (agrupados de todas as portas) ---------- */
+window.tdmItensCompra=function(p){
+  var mapa={},ordem=[],comps=p.componentes||{},cubs=p.cubagem||{};
+  function add(o){var k=[o.grupo,o.item,o.spec,o.un,(o.unit||0).toFixed(2)].join('|');var x=mapa[k];if(!x){x=mapa[k]={grupo:o.grupo,item:o.item,spec:o.spec,un:o.un,unit:o.unit||0,qtd:0,vol:0,portas:[]};ordem.push(k)}x.qtd+=o.qtd;x.vol+=o.vol||0;if(x.portas.indexOf(o.porta)<0)x.portas.push(o.porta)}
+  (p.itens||[]).forEach(function(it,i){
+    var code=it.codigo||('P'+String(i+1).padStart(2,'0')),correr=it.tipoPorta==='Porta de correr';
+    (window.tdmCompLinhas?tdmCompLinhas(comps[code],correr):[]).forEach(function(l){add({grupo:'Componentes',item:l.nome,spec:l.spec,qtd:l.qtd,un:'un.',unit:l.unit,porta:code})});
+    var st=cubs[code];(st&&st.rows||[]).forEach(function(r){var c=Number(String(r.comprimento).replace(',','.')),w=Number(String(r.largura).replace(',','.'));if(!(c>0&&w>0))return;var x=rowCubeValue(st,r);
+      add({grupo:'Madeira',item:'Madeira '+(st.wood==='tauri'?'Tauri':'Eucalipto')+' — '+(r.categoria||'peça'),spec:String(c).replace('.',',')+' × '+String(w).replace('.',',')+' × 4 cm',qtd:x.qtd,un:'pç',unit:x.qtd?x.val/x.qtd:0,vol:x.vol,porta:code})});
+  });
+  return ordem.map(function(k){return mapa[k]});
+};
+
+/* ---------- Painel do pedido de compra no diálogo de PDF ---------- */
+var itensAtuais=[];
+function proximoNumero(p){var base='PC-'+String(p.numero||'').replace(/^PED-?/i,'');var s=salvo(p),n=((s&&s.compras)||p.compras||[]).length;return n?base+'-'+(n+1):base}
+function fornecedoresConhecidos(){var m={};lerPedidos().forEach(function(p){(p&&p.compras||[]).forEach(function(c){if(c.fornecedor)m[c.fornecedor]=c})});return m}
+function montarPainel(p){
+  var box=$('pdCompra');if(!box)return;itensAtuais=tdmItensCompra(p);
+  var forn=fornecedoresConhecidos(),hoje=new Date().toISOString().slice(0,10);
+  box.innerHTML='<div class="pc-grid">'+
+    '<label class="pc-f">Nº do pedido de compra<input id="pcNumero" value="'+esc(proximoNumero(p))+'"></label>'+
+    '<label class="pc-f">Entrega desejada<input id="pcEntrega" type="date" min="'+hoje+'"></label>'+
+    '<label class="pc-f larg">Fornecedor<input id="pcFornecedor" list="pcFornLista" placeholder="Nome do fornecedor" autocomplete="off"><datalist id="pcFornLista">'+Object.keys(forn).map(function(n){return '<option value="'+esc(n)+'">'}).join('')+'</datalist></label>'+
+    '<label class="pc-f">Contato / telefone<input id="pcContato" placeholder="Ex.: João · (47) 99999-0000"></label>'+
+    '<label class="pc-f">Condição de pagamento<input id="pcCondicao" placeholder="Ex.: 28 dias, boleto"></label>'+
+    '<label class="pc-f larg">Observações para o fornecedor<textarea id="pcObs" placeholder="Ex.: entregar na fábrica, nota fiscal em nome da TDM…"></textarea></label>'+
+  '</div>'+
+  '<label class="pd-chk"><input type="checkbox" id="pcValores" checked> Mostrar os valores de custo no pedido de compra</label>'+
+  '<div class="pc-itens-h"><b>Itens a comprar</b><span><button type="button" class="secondary" data-pc="todos">Marcar todos</button> <button type="button" class="secondary" data-pc="nenhum">Desmarcar</button></span></div>'+
+  (itensAtuais.length?'<div class="pc-itens" id="pcItens">'+itensAtuais.map(function(x,i){return '<label class="pc-item"><input type="checkbox" checked data-pi="'+i+'"><span><b>'+esc(x.item)+'</b> — '+esc(x.spec)+'<small>'+esc(x.portas.join(', '))+(x.unit?' · custo '+R(x.unit)+'/'+x.un:'')+(x.vol?' · '+m3(x.vol):'')+'</small></span><input type="number" min="0" step="1" value="'+x.qtd+'" data-pq="'+i+'" aria-label="Quantidade"></label>'}).join('')+'</div><div class="pc-total"><span>Total selecionado</span><span id="pcTotal"></span></div>'
+   :'<div class="pc-vazio">Este pedido ainda não tem componentes nem madeira lançados (tela 3). Lance os componentes para montar o pedido de compra.</div>');
+  var f=$('pcFornecedor');f.addEventListener('change',function(){var c=forn[f.value];if(c){if(!$('pcContato').value)$('pcContato').value=c.contato||'';if(!$('pcCondicao').value)$('pcCondicao').value=c.condicao||''}});
+  atualizarTotal();
+}
+function selecionados(){return itensAtuais.map(function(x,i){var ck=document.querySelector('#pcItens [data-pi="'+i+'"]'),q=document.querySelector('#pcItens [data-pq="'+i+'"]');if(!ck||!ck.checked)return null;var qtd=Math.max(0,Number(q&&q.value)||0);if(!qtd)return null;var y=Object.assign({},x);y.vol=x.qtd?x.vol/x.qtd*qtd:0;y.qtd=qtd;return y}).filter(Boolean)}
+function atualizarTotal(){var t=$('pcTotal');if(!t)return;var s=selecionados();t.textContent=s.length+' item(ns) · '+R(s.reduce(function(a,x){return a+x.unit*x.qtd},0));[].forEach.call(document.querySelectorAll('#pcItens .pc-item'),function(l){l.classList.toggle('off',!l.querySelector('[data-pi]').checked)})}
+function modoCompra(){var on=((document.querySelector('input[name=pdModelo]:checked')||{}).value)==='compra';var box=$('pdCompra');if(box)box.hidden=!on;var fl=$('pdFotos');if(fl)fl.closest('label').style.display=on?'none':'';var g=document.querySelector('#tdmPdfDlg [data-pd=gerar]');if(g)g.textContent=on?'🛒 Gerar pedido de compra':'📄 Gerar PDF'}
+document.addEventListener('change',function(e){if(e.target&&e.target.name==='pdModelo')modoCompra();if(e.target&&e.target.closest&&e.target.closest('#pcItens'))atualizarTotal()});
+document.addEventListener('input',function(e){if(e.target&&e.target.closest&&e.target.closest('#pcItens'))atualizarTotal()});
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-pc]');if(!b)return;e.preventDefault();var on=b.getAttribute('data-pc')==='todos';[].forEach.call(document.querySelectorAll('#pcItens [data-pi]'),function(c){c.checked=on});atualizarTotal()});
+window.tdmCompraPreparar=function(p,modelo){montarPainel(p);if(modelo){var r=document.querySelector('input[name=pdModelo][value="'+modelo+'"]');if(r)r.checked=true}modoCompra()};
+window.tdmOpcoesCompra=function(){
+  var itens=selecionados(),forn=$('pcFornecedor').value.trim();
+  if(!itens.length){alert('Selecione pelo menos um item para comprar.');return null}
+  if(!forn&&!confirm('O fornecedor não foi informado. Gerar o pedido de compra assim mesmo?')){$('pcFornecedor').focus();return null}
+  return {numeroCompra:$('pcNumero').value.trim()||'PC',itensCompra:itens,valores:$('pcValores').checked,fornecedor:{nome:forn,contato:$('pcContato').value.trim(),entrega:$('pcEntrega').value,condicao:$('pcCondicao').value.trim(),obs:$('pcObs').value.trim()}};
+};
+window.tdmRegistrarCompra=function(p,op){
+  var lista=lerPedidos(),i=lista.findIndex(function(x){return x&&String(x.numero)===String(p.numero)});if(i<0)return;
+  var cs=lista[i].compras=lista[i].compras||[],f=op.fornecedor||{};
+  var rec={numero:op.numeroCompra,fornecedor:f.nome,contato:f.contato,condicao:f.condicao,entrega:f.entrega,obs:f.obs,itens:op.itensCompra.length,total:Math.round(op.itensCompra.reduce(function(a,x){return a+x.unit*x.qtd},0)*100)/100,emitidoEm:new Date().toISOString()};
+  var j=cs.findIndex(function(c){return c.numero===rec.numero});if(j>=0)cs[j]=rec;else cs.push(rec);
+  try{localStorage.setItem(PED_KEY,JSON.stringify(lista));pedidos=lista}catch(e){}
+  if(typeof renderLista==='function')renderLista();
+};
+
+/* ---------- Corpo do PDF ---------- */
+function campos(pares){var h=pares.filter(function(x){return x[1]}).map(function(x){return '<div class="cp'+(x[2]?' larg':'')+'"><span>'+esc(x[0])+'</span><b>'+esc(x[1])+'</b></div>'}).join('');return h?'<div class="campos">'+h+'</div>':''}
+function secao(t,h){return h?'<section class="sec"><h2>'+t+'</h2>'+h+'</section>':''}
+window.tdmCorpoCompra=function(p,op){
+  var f=op.fornecedor||{},itens=op.itensCompra||[],val=op.valores!==false,corpo='';
+  corpo+='<div class="duas">'+secao('Fornecedor',campos([['Fornecedor',f.nome||'—',1],['Contato / telefone',f.contato],['Condição de pagamento',f.condicao]]))+
+    secao('Dados da compra',campos([['Nº do pedido de compra',op.numeroCompra],['Data de emissão',new Date().toLocaleDateString('pt-BR')],['Entrega desejada',dataBR(f.entrega)],['Referência',p.numero?'Pedido '+p.numero:''],['Local de entrega','TDM — Rua Tifa Paes, 820 · Rodeio/SC',1]]))+'</div>';
+  var grupos=['Componentes','Madeira'],n=0,total=0,volT=0;
+  var linhas=grupos.map(function(g){var gi=itens.filter(function(x){return x.grupo===g});if(!gi.length)return '';
+    return '<tbody class="grp"><tr><td colspan="'+(val?7:5)+'" style="background:#f4f8f8;font-weight:700;color:#0b4249">'+g+'</td></tr>'+gi.map(function(x){n++;var t=x.unit*x.qtd;total+=t;volT+=x.vol||0;
+      return '<tr><td class="c">'+n+'</td><td>'+esc(x.item)+'</td><td>'+esc(x.spec)+(x.vol?' <span style="color:#6b7c80">('+m3(x.vol)+')</span>':'')+'</td><td class="c">'+x.qtd+'</td><td class="c">'+esc(x.un)+'</td>'+(val?'<td class="r">'+R(x.unit)+'</td><td class="r">'+R(t)+'</td>':'')+'</tr>'}).join('')+'</tbody>'}).join('');
+  corpo+=secao('Itens do pedido de compra','<table class="t"><thead><tr><th class="c">#</th><th>Item</th><th>Especificação</th><th class="c">Qtd.</th><th class="c">Un.</th>'+(val?'<th class="r">Valor unit.</th><th class="r">Total</th>':'')+'</tr></thead>'+linhas+
+    '<tfoot><tr><td colspan="'+(val?6:5)+'">'+n+' item(ns)'+(volT?' · madeira: '+m3(volT):'')+'</td>'+(val?'<td class="r">'+R(total)+'</td>':'')+'</tr></tfoot></table>');
+  if(val)corpo+='<div class="total" style="margin-top:3.5mm"><span>Valor total do pedido de compra</span><b>'+R(total)+'</b></div>';
+  var obs=['Favor confirmar o recebimento deste pedido, o prazo de entrega e os valores antes do faturamento.','Mencionar o nº '+op.numeroCompra+' na nota fiscal.'];
+  if(f.obs)obs.unshift(esc(f.obs).replace(/\n/g,'<br>'));
+  corpo+=secao('Observações','<div class="obs">'+obs.join('<br>')+'</div>');
+  corpo+='<div class="assin" style="margin-top:9mm"><div><i></i>TDM Portas e Cabanas<small>Comprador · Data: ____/____/______</small></div><div><i></i>'+esc(f.nome||'Fornecedor')+'<small>Aceite do fornecedor · Data: ____/____/______</small></div></div>';
+  return corpo;
+};
+})();
+</script>
+<style id="tdm-v200-precos-style">
+.tdm-precos-barra{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 14px;padding:12px 14px;border:1px solid #cfe2e3;background:#f3f9f9;border-radius:14px}
+.tdm-precos-barra button{padding:10px 14px}
+.tdm-precos-barra .pb-info{font-size:13px;color:#4f6468}
+.tdm-precos-barra .pb-info b{color:#9a5a0b}
+.tdm-precos-barra .pb-info.ok b{color:#15803d}
+#componentes .preco-dica button{border:0;background:none;padding:0 0 0 4px;font:inherit;font-weight:800;color:#0f5d66;text-decoration:underline;cursor:pointer}
+#tdmPrecoModal{position:fixed;inset:0;z-index:2147483200;background:#0b2a2e99;display:none;align-items:center;justify-content:center;padding:16px}
+#tdmPrecoModal.open{display:flex}
+#tdmPrecoModal .pm-box{background:#fff;border-radius:16px;width:min(640px,100%);max-height:90vh;display:flex;flex-direction:column;box-shadow:0 20px 60px #0004;color:#173b40}
+#tdmPrecoModal .pm-head{padding:16px 18px 10px;border-bottom:1px solid #e3ecec}
+#tdmPrecoModal .pm-head b{font-size:17px;color:#0b4249}
+#tdmPrecoModal .pm-head p{margin:4px 0 0;font-size:13px;color:#5d7378;line-height:1.4}
+#tdmPrecoModal .pm-body{padding:12px 18px;overflow:auto;display:grid;gap:8px}
+#tdmPrecoModal .pm-row{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:10px;align-items:center;border:1px solid #dce7e9;border-radius:12px;padding:10px 12px}
+#tdmPrecoModal .pm-row.falta{border-color:#efd29a;background:#fffbf2}
+#tdmPrecoModal .pm-row b{display:block;font-size:14px}
+#tdmPrecoModal .pm-row small{display:block;font-size:12px;color:#5d7378;margin-top:2px}
+#tdmPrecoModal .pm-row small.falta{color:#9a5a0b;font-weight:700}
+#tdmPrecoModal .pm-row input{width:100%;box-sizing:border-box;padding:10px;border:1px solid #c9d8da;border-radius:10px;font-size:15px;font-weight:700;text-align:right}
+#tdmPrecoModal .pm-vazio{padding:18px;text-align:center;color:#5d7378;font-size:14px}
+#tdmPrecoModal .pm-foot{display:flex;gap:8px;justify-content:flex-end;align-items:center;flex-wrap:wrap;padding:12px 18px;border-top:1px solid #e3ecec}
+#tdmPrecoModal .pm-foot .pm-nota{margin-right:auto;font-size:12px;color:#5d7378}
+@media(max-width:560px){#tdmPrecoModal .pm-row{grid-template-columns:1fr}}
+</style>
+<div id="tdmPrecoModal" role="dialog" aria-modal="true" aria-labelledby="pmTitulo"><div class="pm-box"><div class="pm-head"><b id="pmTitulo">Cadastrar preços na Central de Custos</b><p id="pmSub"></p></div><div class="pm-body" id="pmCorpo"></div><div class="pm-foot"><span class="pm-nota">Valor de 1 unidade. Fica salvo na Central e vale para os próximos pedidos.</span><button type="button" class="secondary" data-pm="fechar">Cancelar</button><button type="button" class="primary" data-pm="salvar">💾 Salvar preços</button></div></div></div>
+<script id="tdm-v200-precos">
+/* TDM v200 — Cadastrar preços da Central direto na tela Componentes / Orçamento */
+(function(){
+'use strict';
+var $=function(id){return document.getElementById(id)};
+var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+var R=function(v){return new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(Number(v)||0)};
+var LINHAS=[
+  {tipo:'folha',lab:'folha',a:'folhaModelo',b:'folhaMedida',v:'folhaValor',cm:true},
+  {tipo:'batente',lab:'batente',a:'batenteModelo',b:'batenteMedida',v:'batenteValor',cm:true},
+  {tipo:'vista',lab:'vista',a:'vistaModelo',b:'vistaMedida',v:'vistaValor',cm:true},
+  {tipo:'fechadura',lab:'fechadura',a:'fechaduraModelo',b:'fechaduraCor',v:'fechaduraValor'},
+  {tipo:'dobradica',lab:'dobradicas',a:'dobradicaModelo',b:'dobradicaCor',v:'dobradicaValor'},
+  {tipo:'ferrolho',lab:'ferrolho',a:'ferrolhoModelo',b:'ferrolhoCor',v:'ferrolhoValor'},
+  {tipo:'grades',lab:'grades',a:'gradesModelo',b:'gradesCor',v:'gradesValor'}
+];
+function nome(l){return (compCfg().labels||{})[l.lab]||l.lab}
+function detalhe(l,a,b){return a+' · '+(l.cm?String(b).replace('.',',')+' cm':'cor '+b)}
+// Combinações escolhidas no pedido (todas as portas), sem repetir
+function combinacoes(){
+  var mapa={},lista=[];
+  document.querySelectorAll('#componentes .comp-door').forEach(function(box){
+    var code=box.dataset.code,r=compState[code];if(!r)return;
+    LINHAS.forEach(function(l){var a=r[l.a],b=r[l.b];if(!a||!b)return;var k=l.tipo+'|'+a+'|'+b;var c=mapa[k];
+      if(!c){c=mapa[k]={l:l,a:a,b:b,k:k,portas:[],digitado:0};lista.push(c)}
+      if(c.portas.indexOf(code)<0)c.portas.push(code);
+      if(!(r.__auto&&r.__auto[l.v])&&Number(r[l.v])>0&&!c.digitado)c.digitado=Number(r[l.v])/100;});
+  });
+  lista.forEach(function(c){c.central=centralGet(c.l.tipo,c.a,c.b)});
+  return lista;
+}
+/* ---------- Janela de preços ---------- */
+var pmLista=[];
+function abrir(filtroK){
+  var todas=combinacoes();pmLista=filtroK?todas.filter(function(c){return c.k===filtroK}):todas.slice().sort(function(x,y){return (x.central>0)-(y.central>0)});
+  var faltam=todas.filter(function(c){return !(c.central>0)}).length;
+  $('pmTitulo').textContent=filtroK?'Cadastrar preço na Central de Custos':'Preços dos componentes deste pedido';
+  $('pmSub').textContent=filtroK?'Informe o valor de 1 unidade. Ele entra neste pedido e fica salvo para os próximos.':(todas.length?(faltam?faltam+' de '+todas.length+' combinação(ões) ainda sem preço. Preencha e clique em Salvar.':'Todas as combinações escolhidas já têm preço. Você pode alterar os valores aqui.'):'');
+  $('pmCorpo').innerHTML=pmLista.length?pmLista.map(function(c,i){var falta=!(c.central>0),sug=(filtroK&&c.digitado>0)?c.digitado:(falta?c.digitado:c.central);
+    return '<div class="pm-row'+(falta?' falta':'')+'"><div><b>'+esc(nome(c.l))+'</b><small>'+esc(detalhe(c.l,c.a,c.b))+' · '+esc(c.portas.join(', '))+'</small><small class="'+(falta?'falta':'')+'">'+(falta?'Sem preço na Central':'Preço atual na Central: '+R(c.central))+'</small></div><input class="comp-money" inputmode="decimal" data-pm-i="'+i+'" placeholder="R$ 0,00" value="'+(sug>0?brlC(Math.round(sug*100)):'')+'" aria-label="Preço de '+esc(nome(c.l))+'"></div>'}).join('')
+    :'<div class="pm-vazio">Escolha primeiro o <b>modelo</b> e a <b>medida</b> (ou a <b>cor</b>) dos componentes nas portas. As combinações escolhidas aparecem aqui para você cadastrar o preço.</div>';
+  $('tdmPrecoModal').classList.add('open');
+  var prim=document.querySelector('#pmCorpo .pm-row.falta input')||document.querySelector('#pmCorpo input');if(prim)setTimeout(function(){prim.focus()},60);
+}
+function fechar(){$('tdmPrecoModal').classList.remove('open');pmLista=[]}
+function salvar(){
+  var salvos=0;
+  [].forEach.call(document.querySelectorAll('#pmCorpo [data-pm-i]'),function(inp){
+    var c=pmLista[Number(inp.getAttribute('data-pm-i'))];if(!c)return;var reais=parseBrlToCents(inp.value)/100;if(!(reais>0)||Math.abs(reais-c.central)<0.005)return;
+    var cents=Math.round(reais*100),antigo=Math.round((c.central||0)*100);
+    // Portas com essa combinação: recebem o preço se estavam vazias, automáticas ou com o mesmo valor digitado
+    c.portas.forEach(function(code){var r=compState[code];if(!r)return;r.__auto=r.__auto||{};var atual=Number(r[c.l.v])||0;if(!atual||r.__auto[c.l.v]||atual===cents||atual===antigo){r[c.l.v]=cents;r.__auto[c.l.v]=true}});
+    centralSet(c.l.tipo,c.a,c.b,reais);salvos++;
+  });
+  fechar();renderComponentes();
+  if(typeof renderCentralComponentes==='function'&&$('custosComponentes')&&$('custosComponentes').classList.contains('active'))renderCentralComponentes();
+  if(salvos)avisar(salvos===1?'Preço salvo na Central de Custos.':salvos+' preços salvos na Central de Custos.');
+}
+function avisar(msg){var t=$('tdmPrecoAviso');if(!t){t=document.createElement('div');t.id='tdmPrecoAviso';t.style.cssText='position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#15803d;color:#fff;padding:11px 16px;border-radius:12px;font-weight:700;z-index:2147483300;box-shadow:0 10px 30px #0003';document.body.appendChild(t)}t.textContent='✓ '+msg;t.style.display='block';clearTimeout(t._h);t._h=setTimeout(function(){t.style.display='none'},2600)}
+$('tdmPrecoModal').addEventListener('click',function(e){if(e.target===this)return fechar();var b=e.target.closest('[data-pm]');if(!b)return;if(b.getAttribute('data-pm')==='salvar')salvar();else fechar()});
+$('tdmPrecoModal').addEventListener('input',function(e){if(e.target.matches('[data-pm-i]'))maskMoneyInput(e.target)});
+$('tdmPrecoModal').addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target.matches('[data-pm-i]')){e.preventDefault();salvar()}if(e.key==='Escape')fechar()});
+
+/* ---------- Botão no topo da tela e atalho embaixo de cada Valor ---------- */
+(function barra(){
+  var host=$('componentes');if(!host||$('tdmPrecosBarra'))return;
+  var d=document.createElement('div');d.className='tdm-precos-barra';d.id='tdmPrecosBarra';
+  d.innerHTML='<button type="button" class="primary" id="btnPrecosCentral">💲 Cadastrar preços na Central</button><span class="pb-info" id="pbInfo"></span>';
+  host.parentNode.insertBefore(d,host);$('btnPrecosCentral').onclick=function(){abrir(null)};
+})();
+function atualizarDicas(){
+  var faltam=0,total=0,vistos={};
+  document.querySelectorAll('#componentes .comp-door').forEach(function(box){
+    var r=compState[box.dataset.code];if(!r)return;
+    LINHAS.forEach(function(l){
+      var inp=box.querySelector('[data-f="'+l.v+'"]'),dica=inp&&inp.parentElement.querySelector('.preco-dica');if(!dica)return;
+      var a=r[l.a],b=r[l.b];if(!a||!b){dica.innerHTML='';return}
+      var k=l.tipo+'|'+a+'|'+b,central=centralGet(l.tipo,a,b),auto=r.__auto&&r.__auto[l.v],val=(Number(r[l.v])||0)/100;
+      if(!vistos[k]){vistos[k]=1;total++;if(!(central>0))faltam++}
+      var link='<button type="button" data-preco-cad="'+esc(k)+'">';
+      if(!(central>0)){dica.style.color='#9a5a0b';dica.innerHTML='Sem preço na Central ·'+link+(val>0?'salvar este valor':'＋ cadastrar')+'</button>'}
+      else if(auto){dica.style.color='#15803d';dica.innerHTML='✓ Preço da Central ·'+link+'alterar</button>'}
+      else if(val>0&&Math.abs(val-central)>0.005){dica.style.color='#1d4f91';dica.innerHTML='Central: '+esc(R(central))+' ·'+link+'salvar este valor</button>'}
+      else{dica.style.color='#5d7378';dica.innerHTML='Central: '+esc(R(central))}
+    });
+  });
+  var info=$('pbInfo');if(info){info.className='pb-info'+(faltam?'':' ok');info.innerHTML=total?(faltam?'<b>'+faltam+'</b> de '+total+' combinação(ões) escolhida(s) ainda sem preço na Central.':'<b>✓</b> Todos os componentes escolhidos têm preço na Central.'):'Escolha modelo e medida (ou cor) dos componentes para puxar os preços da Central.'}
+}
+var renderAnterior=renderComponentes;
+renderComponentes=function(){var r=renderAnterior.apply(this,arguments);try{atualizarDicas()}catch(e){}return r};
+var hostC=$('componentes');
+if(hostC){
+  hostC.addEventListener('change',function(){setTimeout(atualizarDicas,0)});
+  hostC.addEventListener('input',function(e){if(e.target.classList&&e.target.classList.contains('comp-money'))setTimeout(atualizarDicas,0)});
+  hostC.addEventListener('click',function(e){var b=e.target.closest('[data-preco-cad]');if(!b)return;e.preventDefault();abrir(b.getAttribute('data-preco-cad'))});
+}
+atualizarDicas();
+window.tdmAbrirPrecos=abrir;
 })();
 </script>
 
