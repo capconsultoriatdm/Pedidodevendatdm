@@ -2720,14 +2720,53 @@ el.innerHTML=`<h2 class="crsectiontitle">📊 Indicadores reais · ${a.length} p
 
 <script id="tdm-intel-v156-script">
 (function(){'use strict';
-const DEMO=[];
-const CATS=['Madeira','Componentes','Mão de obra','Terceirizados','Logística'];const COLORS=['#e7a15b','#4a98e5','#9877df','#df6d91','#33b99d'];
+let DEMO=[];
+/* v201: a Central passa a ler os pedidos reais salvos (antes a lista de demonstração estava vazia e tudo aparecia zerado) */
+const CAT_LOG='Logística e outros';
+function _n(v){if(typeof v==='number')return isFinite(v)?v:0;let s=String(v==null?'':v).replace(/[^\d,.-]/g,'');if(s.indexOf(',')>=0)s=s.replace(/\./g,'').replace(',','.');let n=Number(s);return isFinite(n)?n:0}
+function _status(p){let s=p&&p.status;return (!s||s==='Salvo'||s==='undefined')?'Orçamento':s}
+function _colab(k){try{let d=normalizeLaborData();return (d[k]&&d[k].nome)||k||'Sem nome'}catch(e){return k||'Sem nome'}}
+function _hora(k){try{let d=normalizeLaborData();return d[k]?(laborCalc(d[k]).hora||0):0}catch(e){return 0}}
+function _taxa(custo,normalH,extraH,k){let base=normalH+1.5*extraH;if(custo>0&&base>0)return custo/base;return _hora(k)}
+function converterPedido(p){
+ const cu=p.custos||{},itens=p.itens||[];
+ const sale=_n(p.formacaoVenda&&p.formacaoVenda.valorVenda)||_n(p.financeiro&&p.financeiro.total);
+ const costs={'Madeira':_n(cu.madeira),'Componentes':_n(cu.componentes),'Mão de obra':_n(cu.maoObra)+_n(cu.maoObraInterna),'Terceirizados':_n(cu.terceirizada)};
+ costs[CAT_LOG]=_n(cu.combustivel)+_n(cu.alimentacao)+_n(cu.frete)+_n(cu.materiais);
+ const logistica={'Combustível':_n(cu.combustivel),'Alimentação':_n(cu.alimentacao),'Frete':_n(cu.frete),'Materiais e outros':_n(cu.materiais)};
+ const real=Object.values(costs).reduce((a,b)=>a+b,0);
+ // custo orçado: orçamento fixado > custos previstos > (sem previsão) igual ao realizado
+ let fx=null;try{fx=JSON.parse(localStorage.getItem('tdm_orcamento_fechado_v140_'+p.numero)||'null')}catch(e){}
+ const prev=fx&&fx.categorias,cp=p.custosPrevistos||{};
+ const mapa=[['componentes','componentes'],['madeira','madeira'],['maoObra','maoObra'],['interna','maoObraInterna'],['combustivel','combustivel'],['alimentacao','alimentacao'],['frete','frete'],['terceirizada','terceirizada'],['outros','materiais']];
+ let budget=0,temPrev=!!prev||Object.keys(cp).some(k=>_n(cp[k]));
+ if(temPrev)mapa.forEach(([k,c])=>{budget+=prev?_n(prev[k]):((k==='componentes'||k==='madeira')?_n(cu[c]):_n(cp[k]))});else budget=real;
+ // madeira (cubagem)
+ const woods=[];Object.keys(p.cubagem||{}).forEach(code=>{const st=p.cubagem[code]||{};let m3=0,val=0;(st.rows||[]).forEach(r=>{if(!_n(r.comprimento)||!_n(r.largura))return;try{const x=rowCubeValue(st,r);m3+=x.vol;val+=x.val}catch(e){const q=Math.max(1,_n(r.quantidade)||1);m3+=_n(r.largura)*_n(r.comprimento)*4/1e6*q}});if(m3>0)woods.push({species:st.wood==='tauri'?'Tauri':'Eucalipto',m3,cost:val})});
+ const totM3=woods.reduce((a,w)=>a+w.cost,0);if(totM3>0&&costs.Madeira>0)woods.forEach(w=>w.cost=w.cost*costs.Madeira/totM3);
+ // componentes
+ const components=[];itens.forEach((it,i)=>{const code=it.codigo||('P'+String(i+1).padStart(2,'0'));let ls=[];try{ls=window.tdmCompLinhas?tdmCompLinhas((p.componentes||{})[code],it.tipoPorta==='Porta de correr'):[]}catch(e){}ls.forEach(l=>components.push({name:l.nome+(l.spec&&l.spec!=='—'?' · '+l.spec:''),qty:Number(l.qtd)||0,unit:Number(l.unit)||0}))});
+ // mão de obra da obra (por dia e funcionário) e mão de obra interna
+ const employees=[];
+ ((p.gastosInstalacao&&p.gastosInstalacao.dias)||[]).forEach(d=>{const t=d.trabalho||{},ds=d.deslocamento||{};const work=_n(t.horasNormaisMinutos)/60,otWork=_n(t.horasExtrasMinutos)/60,otTravel=_n(ds.horaExtraDeslocamentoMinutos)/60,travel=Math.max(0,_n(ds.totalMinutos)/60-otTravel);(d.funcionarios||[]).forEach(f=>{employees.push({name:_colab(f.funcionario),work,travel,otWork,otTravel,hourRate:_taxa(_n(f.custo),work+travel,otWork+otTravel,f.funcionario)})})});
+ (p.maoObraInterna||[]).forEach(x=>{if(!x.func&&!_n(x.custo))return;const w=_n(x.minutosNormais)/60,o=_n(x.minutosExtras)/60;employees.push({name:_colab(x.func),work:w,travel:0,otWork:o,otTravel:0,hourRate:_taxa(_n(x.custo),w,o,x.func),internal:true})});
+ const tipos={};itens.forEach(it=>{const t=it.tipoPorta||'Porta';tipos[t]=(tipos[t]||0)+1});
+ const product=Object.keys(tipos).sort((a,b)=>tipos[b]-tipos[a])[0]||'Portas';
+ const date=String(p.dataPedido||p.data||p.salvoEm||'').slice(0,10);
+ return {id:String(p.numero||'—'),client:p.cliente||'Sem nome',city:(p.cidadeCliente||p.cidade||'Sem cidade').trim()||'Sem cidade',date:/^\d{4}-\d{2}/.test(date)?date:'0000-00-00',status:_status(p),sale,budget,qty:itens.length,product,costs,logistica,woods,components,employees};
+}
+function carregarReais(){let a=[];try{a=JSON.parse(localStorage.getItem('tdm_pedidos_completos')||'[]')}catch(e){}if(!Array.isArray(a))a=[];return a.filter(Boolean).map(p=>{try{return converterPedido(p)}catch(e){console.warn('Central: pedido ignorado',p&&p.numero,e);return null}}).filter(Boolean)}
+const MESES=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+const mesNome=m=>m==='0000-00'?'Sem data':(MESES[Number(m.slice(5,7))-1]||m)+' '+m.slice(0,4);
+const STATUS_OPC=[['ativos','Todas, exceto canceladas'],['all','Todas, inclusive canceladas'],['Orçamento','Orçamento'],['Aprovado','Aprovado'],['Em produção','Em produção'],['Em instalação','Em instalação'],['Concluído','Concluído'],['Cancelado','Cancelado']];
+const CATS=['Madeira','Componentes','Mão de obra','Terceirizados',CAT_LOG];const COLORS=['#e7a15b','#4a98e5','#9877df','#df6d91','#33b99d'];
 const FMT=n=>(Number(n)||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});const NUM=n=>(Number(n)||0).toLocaleString('pt-BR',{maximumFractionDigits:2});const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const sum=(arr,fn)=>arr.reduce((a,b)=>a+fn(b),0);
-let state={tab:'overview',month:'all',city:'all',order:'all',scenario:'A',center:'Madeira',item:'all',adjust:0};
-let scenarios={A:{},B:{},C:{}};try{let x=JSON.parse(localStorage.getItem('tdm_intel_v156_scenarios_demo')||'null');if(x&&typeof x==='object')scenarios={...scenarios,...x}}catch(e){}
-const save=()=>{try{localStorage.setItem('tdm_intel_v156_scenarios_demo',JSON.stringify(scenarios))}catch(e){}};
-const cost=o=>sum(Object.values(o.costs),v=>v);const filtered=()=>DEMO.filter(o=>(state.month==='all'||o.date.slice(0,7)===state.month)&&(state.city==='all'||o.city===state.city)&&(state.order==='all'||o.id===state.order));
+let state={tab:'overview',month:'all',city:'all',order:'all',status:'ativos',scenario:'A',center:'Madeira',item:'all',adjust:0};
+let scenarios={A:{},B:{},C:{}};try{let x=JSON.parse(localStorage.getItem('tdm_intel_v201_cenarios')||'null');if(x&&typeof x==='object')scenarios={...scenarios,...x}}catch(e){}
+const save=()=>{try{localStorage.setItem('tdm_intel_v201_cenarios',JSON.stringify(scenarios))}catch(e){}};
+const cost=o=>sum(Object.values(o.costs),v=>v);const statusOk=o=>state.status==='all'?true:state.status==='ativos'?o.status!=='Cancelado':o.status===state.status;
+const filtered=()=>DEMO.filter(o=>statusOk(o)&&(state.month==='all'||o.date.slice(0,7)===state.month)&&(state.city==='all'||o.city===state.city)&&(state.order==='all'||o.id===state.order));
 const options=(arr,selected)=>arr.map(([v,l])=>`<option value="${esc(v)}" ${v===selected?'selected':''}>${esc(l)}</option>`).join('');
 const card=(title,body)=>`<section class="ticard"><h3>${title}</h3>${body}</section>`;
 const table=(headers,rows)=>`<div class="titable"><table><thead><tr>${headers.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>`;
@@ -2824,7 +2863,7 @@ function labor(){
  let colors=['#17a887','#438fdf','#e8a245','#db6687'];let entries=[['Trabalho normal',totals.work],['Deslocamento normal',totals.travel],['Extra trabalhando',totals.otWork],['Extra deslocando',totals.otTravel]];
  let visual=`<div class="ti-hour-grid">${entries.map(([n,v],i)=>`<div class="ti-hour-tile" style="border-left:5px solid ${colors[i]}"><small>${n}</small><strong>${NUM(v)} h</strong><span>${NUM(all?v/all*100:0)}% das horas</span></div>`).join('')}</div><div class="ti-hour-stack">${entries.map(([n,v],i)=>`<span title="${n}: ${NUM(v)} h" style="width:${all?v/all*100:0}%;background:${colors[i]}"></span>`).join('')}</div>`;
  return capacityCard+`<div class="tigrid">${card('🚗 Aproveitamento das horas — equipe enviada às obras',(()=>{
- const site=arr.flatMap(o=>(o.employees||[]).filter(e=>(Number(e.work)||0)+(Number(e.travel)||0)+(Number(e.otWork)||0)+(Number(e.otTravel)||0)>0));
+ const site=arr.flatMap(o=>(o.employees||[]).filter(e=>!e.internal&&(Number(e.work)||0)+(Number(e.travel)||0)+(Number(e.otWork)||0)+(Number(e.otTravel)||0)>0));
  const siteTravel=sum(site,e=>(Number(e.travel)||0)+(Number(e.otTravel)||0));
  const siteWork=sum(site,e=>(Number(e.work)||0)+(Number(e.otWork)||0));
  const siteTotal=siteTravel+siteWork;
@@ -2838,10 +2877,10 @@ function labor(){
  <div class="ti-hour-tile" style="border-left:5px solid #e8a245"><small>Dias de produção equivalentes em deslocamento</small><strong>${NUM(siteTravel/workday)} dias</strong><span>Base de 8h48 por funcionário/dia</span></div>
  <div class="ti-hour-tile" style="border-left:5px solid #db6687"><small>Custo de mão de obra no deslocamento</small><strong>${FMT(lostValue)}</strong><span>Hora normal + adicional de 50% nas extras</span></div>
  <div class="ti-hour-tile" style="grid-column:1/-1;border-left:5px solid #9b70d9"><small>Percentual do tempo pago consumido em deslocamento</small><strong>${NUM(percent)}%</strong><span>Deslocamento ÷ (trabalho + deslocamento)</span></div></div>
- <p class="timuted">O valor representa custo de mão de obra em deslocamento (oportunidade de produção não aproveitada), não prejuízo financeiro adicional. Os dias são dias-pessoa equivalentes, não dias corridos da equipe. Cálculos baseados nos apontamentos dos pedidos simulados.</p>`;
+ <p class="timuted">O valor representa custo de mão de obra em deslocamento (oportunidade de produção não aproveitada), não prejuízo financeiro adicional. Os dias são dias-pessoa equivalentes, não dias corridos da equipe. Cálculos baseados nos apontamentos de mão de obra lançados nos pedidos.</p>`;
  })())}${card('💸 Custo das horas extras',`${kv('Extras trabalhando',FMT(sum(arr,o=>sum(o.employees,e=>e.otWork*e.hourRate*1.5))))}${kv('Extras em deslocamento',FMT(sum(arr,o=>sum(o.employees,e=>e.otTravel*e.hourRate*1.5))))}${kv('Total de extras',FMT(sum(list,x=>x[1].otCost)))}<button class="tibtn" id="tiLaborSim" style="width:100%;margin-top:12px">🧪 Simular redução de horas extras</button>`)}</div>`+
  card('👷 Comparativo completo por funcionário',table(['Funcionário','Normal trabalhando','Normal deslocando','Extra trabalhando','Extra deslocando','Total extras','Custo horas extras','Custo de horas'],list.map(([n,f])=>`<tr><td><b>${esc(n)}</b></td><td>${NUM(f.work)}h</td><td>${NUM(f.travel)}h</td><td>${NUM(f.otWork)}h</td><td>${NUM(f.otTravel)}h</td><td>${NUM(f.otWork+f.otTravel)}h</td><td>${FMT(f.otCost)}</td><td>${FMT(f.cost)}</td></tr>`)))+
- `<div class="tibanner">Horas e custos são derivados dos dados fictícios dos 10 pedidos. O custo consolidado permanece nos centros dos pedidos, sem duplicar horas de deslocamento ou extras.</div>`;
+ `<div class="tibanner">Horas e custos vêm dos lançamentos de mão de obra da obra (tela 6) e da produção interna (tela 6.1) dos pedidos. O custo consolidado permanece nos centros dos pedidos, sem duplicar horas de deslocamento ou extras.</div>`;
 }
 
 function detail(){let arr=filtered(),groups=aggregates(arr);let costTotal=sum(groups,x=>x.v);return `<div class="tigrid">${card('💳 Composição dos custos',dough(groups))}</div>`+`<div class="tibanner">A simulação não altera os pedidos. As categorias são mutuamente exclusivas no total; combustível, viagem e extras poderão ser detalhados dentro dos centros correspondentes.</div>`}
@@ -2865,7 +2904,7 @@ function overview(){
  ${colored('Margem bruta geral dos pedidos',pct(margin),'Resultado bruto ÷ valor de venda dos pedidos','#078e76')}
  ${colored('Resultado bruto dos pedidos',FMT(profit),'Venda dos pedidos − todos os custos de produção e conclusão','#8758c8')}
  ${colored('Pedidos analisados',arr.length,'Conforme os filtros selecionados','#147eaf')}
- </div><p class="timuted" style="margin-top:12px">Somente os pedidos filtrados. Valores demonstrativos. O resultado bruto não é lucro líquido: não desconta tributos, despesas administrativas ou outros valores não atribuídos aos pedidos. Não substitui o sistema financeiro.</p>`)
+ </div><p class="timuted" style="margin-top:12px">Somente os pedidos filtrados. O resultado bruto não é lucro líquido: não desconta tributos, despesas administrativas ou outros valores não atribuídos aos pedidos. Não substitui o sistema financeiro.</p>`)
  +card('📊 Margem bruta por mês',months.length?horiz(monthBars,Math.max(1,...monthBars.map(x=>x.value)),'pct'):'<p class="timuted">Sem pedidos no período.</p>')
  +card('🎯 Distribuição de custos por centro',dough(cats))
  +(()=>{
@@ -2896,7 +2935,7 @@ function overview(){
 
  })();
 }
-function scopeItems(){let arr=filtered();if(state.center==='Madeira'){let s={};arr.forEach(o=>o.woods.forEach(x=>s[x.species]=(s[x.species]||0)+x.cost));return Object.entries(s).map(([name,v])=>({name,v}))}if(state.center==='Componentes'){let s={};arr.forEach(o=>o.components.forEach(x=>s[x.name]=(s[x.name]||0)+x.qty*x.unit));return Object.entries(s).map(([name,v])=>({name,v}))}if(state.center==='Mão de obra'){let s={};arr.forEach(o=>o.employees.forEach(e=>{let v=s[e.name]||(s[e.name]={normal:0,otWork:0,otTravel:0,travel:0});v.normal+=(e.work+e.travel)*e.hourRate;v.otWork+=e.otWork*e.hourRate*1.5;v.otTravel+=e.otTravel*e.hourRate*1.5;v.travel+=e.travel*e.hourRate}));let total=sum(arr,o=>o.costs['Mão de obra']);let raw=sum(Object.values(s),v=>v.normal+v.otWork+v.otTravel);return Object.entries(s).flatMap(([name,v])=>[{name:name+' · Horas normais',v:(v.normal-v.travel)*total/(raw||1)},{name:name+' · Deslocamento normal',v:v.travel*total/(raw||1)},{name:name+' · Extras trabalhando',v:v.otWork*total/(raw||1)},{name:name+' · Extras deslocando',v:v.otTravel*total/(raw||1)}])}if(state.center==='Terceirizados')return [{name:'Acabamento',v:sum(arr,o=>o.costs.Terceirizados)*.45},{name:'Usinagem',v:sum(arr,o=>o.costs.Terceirizados)*.35},{name:'Outros serviços',v:sum(arr,o=>o.costs.Terceirizados)*.2}];return [{name:'Combustível',v:sum(arr,o=>o.costs.Logística)*.4},{name:'Viagens',v:sum(arr,o=>o.costs.Logística)*.3},{name:'Alimentação',v:sum(arr,o=>o.costs.Logística)*.17},{name:'Hospedagem e fretes',v:sum(arr,o=>o.costs.Logística)*.13}]}
+function scopeItems(){let arr=filtered();if(state.center==='Madeira'){let s={};arr.forEach(o=>o.woods.forEach(x=>s[x.species]=(s[x.species]||0)+x.cost));return Object.entries(s).map(([name,v])=>({name,v}))}if(state.center==='Componentes'){let s={};arr.forEach(o=>o.components.forEach(x=>s[x.name]=(s[x.name]||0)+x.qty*x.unit));return Object.entries(s).map(([name,v])=>({name,v}))}if(state.center==='Mão de obra'){let s={};arr.forEach(o=>o.employees.forEach(e=>{let v=s[e.name]||(s[e.name]={normal:0,otWork:0,otTravel:0,travel:0});v.normal+=(e.work+e.travel)*e.hourRate;v.otWork+=e.otWork*e.hourRate*1.5;v.otTravel+=e.otTravel*e.hourRate*1.5;v.travel+=e.travel*e.hourRate}));let total=sum(arr,o=>o.costs['Mão de obra']);let raw=sum(Object.values(s),v=>v.normal+v.otWork+v.otTravel);return Object.entries(s).flatMap(([name,v])=>[{name:name+' · Horas normais',v:(v.normal-v.travel)*total/(raw||1)},{name:name+' · Deslocamento normal',v:v.travel*total/(raw||1)},{name:name+' · Extras trabalhando',v:v.otWork*total/(raw||1)},{name:name+' · Extras deslocando',v:v.otTravel*total/(raw||1)}])}if(state.center==='Terceirizados')return arr.filter(o=>o.costs.Terceirizados).map(o=>({name:o.id+' · '+o.client,v:o.costs.Terceirizados}));return ['Combustível','Alimentação','Frete','Materiais e outros'].map(name=>({name,v:sum(arr,o=>(o.logistica||{})[name]||0)}))}
 function key(item){return state.center+'::'+item}function getAdjust(sc,item){return Number((scenarios[sc]||{})[key(item)]??(scenarios[sc]||{})[key('all')]??0)}
 function simValues(sc){let items=scopeItems();let base=sum(items,x=>x.v);let savings=sum(items,x=>x.v*getAdjust(sc,x.name)/100);return {items,base,savings,after:base-savings}}
 function laborSpecial(){
@@ -2932,8 +2971,8 @@ function compare(){
  card('Impacto estimado nos custos dos pedidos',table(['Cenário','Custo atual','Economia','Custo projetado'],scs.map(x=>{let d=dataset();return `<tr><td>${x.name}</td><td>${FMT(d.expenses)}</td><td>${FMT(x.save)}</td><td>${FMT(d.expenses-x.save)}</td></tr>`})))+
  `<div class="tibanner">Cenários hipotéticos com filtros de mês, cidade e pedido. Reduções de extras e de mão de obra geral não são somadas duas vezes. O custo realizado não muda.</div><div class="tiflex"><button class="tibtn" id="tiGoSim">Editar simuladores</button></div>`;
 }
-function view(){let {arr,revenue,expenses,profit}=dataset();let tabs=[['overview','📊 Visão geral'],['sales','🏙️ Pedidos e cidades'],['materials','🌳 Madeira e componentes'],['labor','👷 Funcionários'],['costs','💳 Custos e terceirizados'],['sim','🧪 Simuladores'],['compare','⚖️ Comparar cenários']];let body=state.tab==='overview'?overview():state.tab==='sales'?sales():state.tab==='materials'?materials():state.tab==='labor'?labor():state.tab==='costs'?detail():state.tab==='sim'?simulator():compare();let html=`<div class="tiwrap"><div class="tihero"><div class="tihrow"><div><div class="tisub">TDM • INTELIGÊNCIA GERENCIAL</div><h1 class="tititle">Centro de Análise de Pedidos</h1><div class="tisub">Análise e simulação</div></div><button class="tibtn" id="tiClose" style="background:#ffffff24">✕ Voltar ao app</button></div><div class="tikpis"><div class="tikpi">PEDIDOS ANALISADOS<b>${arr.length}</b><span class="tisub">No período selecionado</span></div><div class="tikpi">CUSTOS DOS PEDIDOS<b>${FMT(expenses)}</b><span class="tisub">Realizado fictício</span></div><div class="tikpi">CUSTO MÉDIO POR PEDIDO<b>${FMT(expenses/(arr.length||1))}</b><span class="tisub">Média dos pedidos filtrados</span></div><div class="tikpi" style="background:#0f9e7e55;border-color:#72e5bf">MARGEM BRUTA DOS PEDIDOS<b>${revenue?NUM(profit/revenue*100):'0'}%</b><span class="tisub">Venda menos custo até conclusão</span></div></div></div><nav class="tinav">${tabs.map(([id,label])=>`<button data-tab="${id}" class="${state.tab===id?'active':''}">${label}</button>`).join('')}</nav><div class="ticard"><div class="tiflex"><label class="tifield">Mês<select id="tiMonth">${options([['all','Todos os meses'],['2026-09','Setembro 2026'],['2026-10','Outubro 2026'],['2026-11','Novembro 2026']],state.month)}</select></label><label class="tifield">Cidade<select id="tiCity">${options([['all','Todas as cidades'],...[...new Set(DEMO.map(o=>o.city))].sort().map(x=>[x,x])],state.city)}</select></label><label class="tifield">Pedido<select id="tiOrder">${options([['all','Todos os pedidos'],...DEMO.map(o=>[o.id,o.id+' · '+o.client])],state.order)}</select></label></div></div>${body}<div class="tibanner">🧪 Demonstração: nenhum pedido real ou cliente salvo no aplicativo foi modificado. Cenários de simulação ficam armazenados apenas neste navegador.</div></div>`;let root=document.getElementById('tdmIntel156');if(root){root.innerHTML=html;bind(root)}}
-function bind(root){root.querySelector('#tiClose').onclick=()=>{root.remove();document.body.style.overflow=''};root.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{state.tab=b.dataset.tab;view()});for(let [id,key] of [['tiMonth','month'],['tiCity','city'],['tiOrder','order']])root.querySelector('#'+id).onchange=e=>{state[key]=e.target.value;state.item='all';view()};if(state.tab==='labor'){let b=root.querySelector('#tiLaborSim');if(b)b.onclick=()=>{state.tab='sim';state.center='Mão de obra';state.item='all';view()}};
+function view(){let {arr,revenue,expenses,profit}=dataset();let tabs=[['overview','📊 Visão geral'],['sales','🏙️ Pedidos e cidades'],['materials','🌳 Madeira e componentes'],['labor','👷 Funcionários'],['costs','💳 Custos e terceirizados'],['sim','🧪 Simuladores'],['compare','⚖️ Comparar cenários']];let body=!arr.length?card('ℹ️ Nenhum pedido para analisar',DEMO.length?'<p class="timuted">Nenhum pedido corresponde aos filtros escolhidos. Ajuste a situação, o mês, a cidade ou o pedido.</p>':'<p class="timuted">Ainda não há pedidos salvos. Crie e salve pedidos em <b>Criar Pedido</b>; eles aparecem aqui automaticamente.</p>'):state.tab==='overview'?overview():state.tab==='sales'?sales():state.tab==='materials'?materials():state.tab==='labor'?labor():state.tab==='costs'?detail():state.tab==='sim'?simulator():compare();let html=`<div class="tiwrap"><div class="tihero"><div class="tihrow"><div><div class="tisub">TDM • INTELIGÊNCIA GERENCIAL</div><h1 class="tititle">Centro de Análise de Pedidos</h1><div class="tisub">Análise e simulação</div></div><button class="tibtn" id="tiClose" style="background:#ffffff24">✕ Voltar ao app</button></div><div class="tikpis"><div class="tikpi">PEDIDOS ANALISADOS<b>${arr.length}</b><span class="tisub">No período selecionado</span></div><div class="tikpi">CUSTOS DOS PEDIDOS<b>${FMT(expenses)}</b><span class="tisub">Custo realizado lançado</span></div><div class="tikpi">CUSTO MÉDIO POR PEDIDO<b>${FMT(expenses/(arr.length||1))}</b><span class="tisub">Média dos pedidos filtrados</span></div><div class="tikpi" style="background:#0f9e7e55;border-color:#72e5bf">MARGEM BRUTA DOS PEDIDOS<b>${revenue?NUM(profit/revenue*100):'0'}%</b><span class="tisub">Venda menos custo até conclusão</span></div></div></div><nav class="tinav">${tabs.map(([id,label])=>`<button data-tab="${id}" class="${state.tab===id?'active':''}">${label}</button>`).join('')}</nav><div class="ticard"><div class="tiflex"><label class="tifield">Situação<select id="tiStatus">${options(STATUS_OPC,state.status)}</select></label><label class="tifield">Mês<select id="tiMonth">${options([['all','Todos os meses'],...[...new Set(DEMO.map(o=>o.date.slice(0,7)))].sort().reverse().map(m=>[m,mesNome(m)])],state.month)}</select></label><label class="tifield">Cidade<select id="tiCity">${options([['all','Todas as cidades'],...[...new Set(DEMO.map(o=>o.city))].sort().map(x=>[x,x])],state.city)}</select></label><label class="tifield">Pedido<select id="tiOrder">${options([['all','Todos os pedidos'],...DEMO.filter(statusOk).map(o=>[o.id,o.id+' · '+o.client])],state.order)}</select></label></div></div>${body}<div class="tibanner">Dados dos pedidos salvos no aplicativo. Custo orçado = orçamento fixado ou custos previstos do pedido; sem previsão, considera o próprio custo lançado. A Central só lê os pedidos: nada é alterado. Os cenários de simulação ficam salvos à parte.</div></div>`;let root=document.getElementById('tdmIntel156');if(root){root.innerHTML=html;bind(root)}}
+function bind(root){root.querySelector('#tiClose').onclick=()=>{root.remove();document.body.style.overflow=''};root.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{state.tab=b.dataset.tab;view()});for(let [id,key] of [['tiStatus','status'],['tiMonth','month'],['tiCity','city'],['tiOrder','order']])root.querySelector('#'+id).onchange=e=>{state[key]=e.target.value;state.item='all';if(key==='status')state.order='all';view()};if(state.tab==='labor'){let b=root.querySelector('#tiLaborSim');if(b)b.onclick=()=>{state.tab='sim';state.center='Mão de obra';state.item='all';view()}};
 if(state.tab==='sim'&&state.center==='Mão de obra'){
  let person=root.querySelector('#tiLaborPerson');if(person)person.onchange=e=>{state.laborPerson=e.target.value;view()};
  let w=root.querySelector('#tiLaborWork'),t=root.querySelector('#tiLaborTravel');
@@ -2943,7 +2982,7 @@ if(state.tab==='sim'&&state.center==='Mão de obra'){
  }
 }
 if(state.tab==='sim'){for(let [id,key] of [['tiScenario','scenario'],['tiCenter','center'],['tiItem','item']])root.querySelector('#'+id).onchange=e=>{state[key]=e.target.value;if(key==='center')state.item='all';view()};const slider=root.querySelector('#tiSlider'),number=root.querySelector('#tiNumber');const update=v=>{v=Math.min(70,Math.max(0,Number(v)||0));scenarios[state.scenario][key(state.item)]=v;save();slider.value=v;number.value=v;let vals=simValues(state.scenario),selected=state.item==='all'?{v:vals.base}:vals.items.find(x=>x.name===state.item)||{v:vals.base};root.querySelector('#tiPct').textContent=NUM(v)+'%';root.querySelector('#tiBase').textContent=FMT(selected.v);root.querySelector('#tiAfter').textContent=FMT(selected.v*(1-v/100));root.querySelector('#tiSaving').textContent=FMT(selected.v*v/100);root.querySelector('#tiTotalSaving').textContent=FMT(vals.savings);root.querySelector('#tiRatio').textContent=NUM(100-v)+'% do original';root.querySelector('#tiProgress').style.width=(100-v)+'%';root.querySelector('#tiItemTable').innerHTML=simTable(vals)};slider.oninput=e=>update(e.target.value);number.oninput=e=>update(e.target.value);root.querySelector('#tiReset').onclick=()=>{scenarios[state.scenario]={};save();view()};root.querySelector('#tiCompare').onclick=()=>{state.tab='compare';view()}}if(state.tab==='compare')root.querySelector('#tiGoSim').onclick=()=>{state.tab='sim';view()}}
-window.tdmIntelOrder=id=>{state.order=id;state.tab='costs';view()};window.tdmIntelAbrir156=function(){let root=document.getElementById('tdmIntel156');if(!root){root=document.createElement('div');root.id='tdmIntel156';document.body.appendChild(root)}document.body.style.overflow='hidden';view()};
+window.tdmIntelOrder=id=>{state.order=id;state.tab='costs';view()};window.tdmIntelAbrir156=function(){DEMO=carregarReais();if(state.order!=='all'&&!DEMO.some(o=>o.id===state.order))state.order='all';if(state.month!=='all'&&!DEMO.some(o=>o.date.startsWith(state.month)))state.month='all';let root=document.getElementById('tdmIntel156');if(!root){root=document.createElement('div');root.id='tdmIntel156';document.body.appendChild(root)}document.body.style.overflow='hidden';view()};
 function install(){if(document.getElementById('tdmIntel156Launcher'))return;let b=document.createElement('button');b.id='tdmIntel156Launcher';b.type='button';b.textContent='✨ Central Inteligente';b.onclick=window.tdmIntelAbrir156;b.style.cssText='position:static;background:linear-gradient(110deg,#135f99,#12a590);color:white;border:0;border-radius:28px;padding:14px 18px;font:bold 13px system-ui;box-shadow:0 6px 22px #153b4d66;cursor:pointer';((document.getElementById('tdmTopLaunchers'))||(()=>{let t=document.createElement('div');t.id='tdmTopLaunchers';t.style.cssText='display:flex;flex-wrap:wrap;gap:8px;padding:12px 14px;background:#eaf1f5;align-items:center';document.body.insertBefore(t,document.body.firstChild);return t})()).appendChild(b)}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',install);else install();
 })();
 </script>
@@ -4235,8 +4274,8 @@ var goOriginal=go;
 go=function(id){var r=goOriginal.apply(this,arguments);var btn=$('tdmBtnNovoPedido');if(btn)btn.style.display=id==='novo'?'':'none';mostrarEdicao();return r};
 
 /* Etiqueta de versão (para conferir se o navegador abriu o arquivo novo) */
-var TDM_VERSAO=200;
-(function(){var txt='Versão '+TDM_VERSAO+' · 27/11/2026';var css=document.createElement('style');css.textContent='.tdm-versao{font-size:11px;color:#9fb8b4;padding:14px 12px 0;letter-spacing:.3px}#tdmDrawer .tdm-versao{color:#5d7378;padding:4px 2px}@media(max-width:900px){.side>.tdm-versao{display:none}}';document.head.appendChild(css);var s=document.querySelector('.app .side');if(s&&!s.querySelector('.tdm-versao')){var d=document.createElement('div');d.className='tdm-versao';d.textContent=txt;s.appendChild(d)}var dp=document.querySelector('#tdmDrawer .d-panel');if(dp&&!dp.querySelector('.tdm-versao')){var e=document.createElement('div');e.className='tdm-versao';e.textContent=txt;dp.appendChild(e)}})();
+var TDM_VERSAO=201;
+(function(){var txt='Versão '+TDM_VERSAO+' · 01/12/2026';var css=document.createElement('style');css.textContent='.tdm-versao{font-size:11px;color:#9fb8b4;padding:14px 12px 0;letter-spacing:.3px}#tdmDrawer .tdm-versao{color:#5d7378;padding:4px 2px}@media(max-width:900px){.side>.tdm-versao{display:none}}';document.head.appendChild(css);var s=document.querySelector('.app .side');if(s&&!s.querySelector('.tdm-versao')){var d=document.createElement('div');d.className='tdm-versao';d.textContent=txt;s.appendChild(d)}var dp=document.querySelector('#tdmDrawer .d-panel');if(dp&&!dp.querySelector('.tdm-versao')){var e=document.createElement('div');e.className='tdm-versao';e.textContent=txt;dp.appendChild(e)}})();
 /* Aviso de versão nova: o site às vezes continua entregando o arquivo antigo (cache).
    O sistema confere o arquivo publicado e, se houver versão mais nova, mostra um botão para atualizar. */
 (function(){
@@ -4295,6 +4334,8 @@ var ativo=document.querySelector('.section.active');go(ativo?ativo.id:'novo');
 #pedidos .pl-acoes{display:flex;gap:6px;justify-content:flex-end;flex-wrap:nowrap}
 #pedidos .pl-acoes button{padding:8px 11px;font-size:13px;white-space:nowrap;border-radius:10px}
 #pedidos .pl-acoes .pl-pdf{background:#fbf3e2;color:#7a5410}
+#pedidos .pl-acoes .pl-ver{background:#e9f0ff;color:#24448f}
+@media(max-width:1250px) and (min-width:761px){#pedidos .pl-acoes{flex-wrap:wrap}}
 #pedidos .pl-vazio{padding:40px 16px;text-align:center;color:#667b80}
 #pedidos .pl-vazio b{display:block;font-size:16px;color:#163036;margin-bottom:6px}
 @media(max-width:900px){#pedidos .pl-kpis{grid-template-columns:1fr 1fr}}
@@ -4348,7 +4389,7 @@ var ativo=document.querySelector('.section.active');go(ativo?ativo.id:'novo');
   <div class="pd-compra" id="pdCompra" hidden></div>
   <p class="pd-dica">Na janela que abrir, escolha <b>Salvar como PDF</b> (ou a impressora). Para sair com as cores do cabeçalho, deixe marcado <b>Gráficos de plano de fundo</b> em “Mais configurações”.</p>
  </div>
- <div class="pd-foot"><button type="button" class="secondary" data-pd="fechar">Fechar</button><button type="button" class="secondary" data-pd="novo" id="pdNovo" hidden>＋ Novo pedido</button><button type="button" class="primary" data-pd="gerar">📄 Gerar PDF</button></div>
+ <div class="pd-foot"><button type="button" class="secondary" data-pd="fechar">Fechar</button><button type="button" class="secondary" data-pd="novo" id="pdNovo" hidden>＋ Novo pedido</button><button type="button" class="secondary" data-pd="ver">📺 Visualizar na tela</button><button type="button" class="primary" data-pd="gerar">📄 Gerar PDF</button></div>
 </div></div>
 <script id="tdm-v197-pedidos-pdf">
 /* TDM v197 — Pedidos salvos profissional + PDF do pedido (retrato/paisagem) com cabeçalho e rodapé da empresa */
@@ -4400,13 +4441,13 @@ renderLista=function(){
       '<td>'+((p.itens||[]).length)+'</td>'+
       '<td class="pl-valor"><b>'+(v?R(v):'—')+'</b>'+(v?'<div class="pl-bar"><i style="width:'+pc+'%"></i></div><small>Recebido '+R(r)+' ('+pc+'%)</small>':'')+'</td>'+
       '<td><select class="pl-status '+statusClasse(st)+'" data-i="'+x.i+'" aria-label="Situação do pedido">'+STATUS.map(function(s){return '<option'+(s[0]===st?' selected':'')+'>'+s[0]+'</option>'}).join('')+'</select></td>'+
-      '<td><div class="pl-acoes"><button type="button" class="primary" data-a="editar" data-i="'+x.i+'">✏️ Editar</button><button type="button" class="pl-pdf" data-a="pdf" data-i="'+x.i+'">📄 PDF</button><button type="button" class="pl-compra" data-a="compra" data-i="'+x.i+'" title="Gerar pedido de compra">🛒 Compra</button><button type="button" class="danger" data-a="excluir" data-i="'+x.i+'">🗑 Excluir</button></div></td></tr>';
+      '<td><div class="pl-acoes"><button type="button" class="primary" data-a="editar" data-i="'+x.i+'">✏️ Editar</button><button type="button" class="pl-pdf" data-a="pdf" data-i="'+x.i+'">📄 PDF</button><button type="button" class="pl-ver" data-a="ver" data-i="'+x.i+'" title="Ver o documento na tela (TV, projetor ou celular) sem imprimir">📺 Visualizar</button><button type="button" class="pl-compra" data-a="compra" data-i="'+x.i+'" title="Gerar pedido de compra">🛒 Compra</button><button type="button" class="danger" data-a="excluir" data-i="'+x.i+'">🗑 Excluir</button></div></td></tr>';
   }).join('')+'</tbody></table>';
 };
 (function ligarLista(){
   var host=$('lista');if(!host)return;
   host.addEventListener('click',function(e){var b=e.target.closest('[data-a]');if(!b)return;var i=Number(b.getAttribute('data-i')),a=b.getAttribute('data-a');
-    if(a==='editar')tdmEditarPedido(i);else if(a==='excluir')tdmExcluirPedido(i);else if(a==='pdf'||a==='compra'){var p=lerPedidos()[i];if(p)abrirPDF(p,false,a==='compra'?'compra':null)}});
+    if(a==='editar')tdmEditarPedido(i);else if(a==='excluir')tdmExcluirPedido(i);else if(a==='ver'){var pv=lerPedidos()[i];if(pv&&window.tdmVisualizarPedido)tdmVisualizarPedido(pv)}else if(a==='pdf'||a==='compra'){var p=lerPedidos()[i];if(p)abrirPDF(p,false,a==='compra'?'compra':null)}});
   host.addEventListener('change',function(e){var s=e.target.closest('.pl-status');if(!s)return;var lista=lerPedidos(),i=Number(s.getAttribute('data-i'));if(!lista[i])return;lista[i].status=s.value;lista[i].atualizadoEm=new Date().toISOString();
     try{localStorage.setItem(PED_KEY,JSON.stringify(lista))}catch(err){alert('Não foi possível salvar a situação.');return}renderLista()});
   ['plFiltroStatus','plFiltroMes'].forEach(function(id){var el=$(id);if(el)el.addEventListener('change',renderLista)});
@@ -4435,6 +4476,11 @@ $('tdmPdfDlg').addEventListener('click',function(e){
   var b=e.target.closest('[data-pd]');if(!b)return;var a=b.getAttribute('data-pd');
   if(a==='fechar')fecharPDF();
   else if(a==='novo'){fecharPDF();tdmNovoPedido(false);go('novo');window.scrollTo({top:0})}
+  else if(a==='ver'&&pdPedido){
+    var opv={modelo:(document.querySelector('input[name=pdModelo]:checked')||{}).value||'cliente',orient:(document.querySelector('input[name=pdOrient]:checked')||{}).value||'retrato',fotos:$('pdFotos').checked};
+    if(opv.modelo==='compra'){var exv=window.tdmOpcoesCompra&&tdmOpcoesCompra();if(!exv)return;Object.assign(opv,exv)}
+    var pedV=pdPedido;fecharPDF();if(window.tdmVisualizarPedido)tdmVisualizarPedido(pedV,opv);
+  }
   else if(a==='gerar'&&pdPedido){
     var op={modelo:(document.querySelector('input[name=pdModelo]:checked')||{}).value||'cliente',orient:(document.querySelector('input[name=pdOrient]:checked')||{}).value||'retrato',fotos:$('pdFotos').checked};
     if(op.modelo==='compra'){var ex=window.tdmOpcoesCompra&&tdmOpcoesCompra();if(!ex)return;Object.assign(op,ex)}
@@ -5019,3 +5065,168 @@ window.tdmAbrirPrecos=abrir;
 })();
 </script>
 
+
+<!-- TDM v201: visualizar o documento do pedido na tela (TV / projetor / celular) sem abrir a impressão -->
+<style id="tdm-v201-visualizar-style">
+#tdmTvView{position:fixed;inset:0;z-index:2147483300;background:#2f3b3d;display:none;flex-direction:column;font-family:Arial,Helvetica,sans-serif}
+#tdmTvView.open{display:flex}
+#tdmTvView .tv-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 14px;background:#1b2a22;color:#fff;border-bottom:3px solid #c9a36a}
+#tdmTvView .tv-tit{flex:1 1 220px;min-width:0}
+#tdmTvView .tv-tit b{display:block;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#tdmTvView .tv-tit small{display:block;font-size:12px;color:#d8cfbf;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#tdmTvView .tv-grp{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+#tdmTvView select,#tdmTvView button{font:600 14px Arial,Helvetica,sans-serif;border-radius:9px;border:1px solid #ffffff40;background:#ffffff1a;color:#fff;padding:9px 12px;cursor:pointer}
+#tdmTvView select option{color:#163036;background:#fff}
+#tdmTvView button:hover,#tdmTvView select:hover{background:#ffffff33}
+#tdmTvView button:focus-visible,#tdmTvView select:focus-visible{outline:3px solid #c9a36a;outline-offset:1px}
+#tdmTvView .tv-zoom{min-width:58px;text-align:center;font-size:13px;color:#e6dccb}
+#tdmTvView label.tv-chk{display:flex;align-items:center;gap:6px;font-size:14px;cursor:pointer}
+#tdmTvView label.tv-chk input{width:18px;height:18px;accent-color:#c9a36a}
+#tdmTvView .tv-fechar{background:#c9a36a;color:#1b2a22;border-color:#c9a36a}
+#tdmTvView .tv-fechar:hover{background:#d6b582}
+#tdmTvView iframe{flex:1;width:100%;border:0;background:#4a5759}
+#tdmTvView.sem-barra .tv-bar{display:none}
+#tdmTvView .tv-mostrar{display:none;position:absolute;top:10px;right:10px;opacity:.55}
+#tdmTvView.sem-barra .tv-mostrar{display:block}
+#tdmTvView .tv-mostrar:hover{opacity:1}
+@media(max-width:700px){#tdmTvView .tv-bar{padding:8px}#tdmTvView select,#tdmTvView button{padding:8px 9px;font-size:13px}#tdmTvView .tv-oc{display:none}}
+</style>
+<div id="tdmTvView" role="dialog" aria-modal="true" aria-label="Visualizar documento do pedido">
+ <div class="tv-bar">
+  <div class="tv-tit"><b id="tvTitulo">Pedido</b><small id="tvSub"></small></div>
+  <div class="tv-grp">
+   <select id="tvModelo" aria-label="Modelo do documento">
+    <option value="cliente">📄 Orçamento / pedido do cliente</option>
+    <option value="completo">📋 Relatório completo (interno)</option>
+    <option value="fabrica">🏭 Ordem de produção</option>
+    <option value="compra" hidden>🛒 Pedido de compra</option>
+   </select>
+   <select id="tvOrient" aria-label="Formato da página"><option value="retrato">Retrato</option><option value="paisagem">Paisagem</option></select>
+   <label class="tv-chk"><input type="checkbox" id="tvFotos" checked> Fotos</label>
+  </div>
+  <div class="tv-grp">
+   <button type="button" data-tv="menos" title="Diminuir (tecla -)">−</button>
+   <span class="tv-zoom" id="tvZoom">100%</span>
+   <button type="button" data-tv="mais" title="Aumentar (tecla +)">+</button>
+   <button type="button" data-tv="ajustar" title="Ajustar à largura da tela (tecla 0)">↔ Ajustar</button>
+  </div>
+  <div class="tv-grp">
+   <button type="button" data-tv="cheia" title="Tela cheia (tecla F)">⛶ Tela cheia</button>
+   <button type="button" class="tv-oc" data-tv="ocultar" title="Esconder esta barra (tecla B)">▲ Ocultar barra</button>
+   <button type="button" data-tv="aba" title="Abrir o documento sozinho em outra aba, para transmitir só ele para a TV">↗ Nova aba</button>
+   <button type="button" class="tv-fechar" data-tv="fechar" title="Fechar (Esc)">✕ Fechar</button>
+  </div>
+ </div>
+ <button type="button" class="tv-mostrar" data-tv="mostrar" title="Mostrar a barra (tecla B)">☰</button>
+ <iframe id="tvFrame" title="Documento do pedido"></iframe>
+</div>
+<script id="tdm-v201-visualizar">
+(function(){
+'use strict';
+var $=function(id){return document.getElementById(id)};
+var box=$('tdmTvView'),frame=$('tvFrame');if(!box||!frame)return;
+var atual=null,opAtual=null,zoom=1,ajustar=true;
+var R=function(v){return new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(Number(v)||0)};
+function N(v){if(typeof v==='number')return isFinite(v)?v:0;var s=String(v==null?'':v).replace(/[^\d,.-]/g,'');if(s.indexOf(',')>=0)s=s.replace(/\./g,'').replace(',','.');var n=Number(s);return isFinite(n)?n:0}
+function pref(){try{return JSON.parse(localStorage.getItem('tdm_pdf_pref')||'{}')}catch(e){return {}}}
+
+/* CSS só para tela: tira o cabeçalho/rodapé fixos (feitos para o papel) e mostra a folha centralizada */
+function cssTela(paisagem){
+  return '<style id="tdmTelaCss">@media screen{'+
+   'html{background:#4a5759;min-height:100%}'+
+   'body{width:'+(paisagem?'297mm':'210mm')+';margin:18px auto 40px;background:#fff;padding:9mm 10mm;box-shadow:0 10px 40px #0007;border-radius:3px;display:flex;flex-direction:column}'+
+   '.cab{position:static!important;flex:none;order:1}'+
+   'table.pag{order:2}'+
+   '.rod{position:static!important;order:3;margin-top:6mm;padding-right:0!important}'+
+   'table.pag>thead td,table.pag>tfoot td{height:0!important;padding:0!important}'+
+   '}</style>';
+}
+function montar(p,op){
+  var html=window.tdmMontarPDF(p,op);
+  return html.replace('</head>',cssTela(op.orient==='paisagem')+'</head>');
+}
+function larguraFolha(){
+  var d=frame.contentDocument;if(!d||!d.body)return 794;
+  var z=parseFloat(d.body.style.zoom)||1;return d.body.getBoundingClientRect().width/z||794;
+}
+function aplicarZoom(){
+  var d=frame.contentDocument;if(!d||!d.body)return;
+  if(ajustar){var w=frame.clientWidth-40;zoom=Math.max(0.3,Math.min(4,w/larguraFolha()))}
+  d.body.style.zoom=String(zoom);
+  $('tvZoom').textContent=Math.round(zoom*100)+'%';
+}
+function desenhar(){
+  if(!atual)return;
+  var op={modelo:$('tvModelo').value,orient:$('tvOrient').value,fotos:$('tvFotos').checked};
+  if(op.modelo==='compra'&&opAtual)op=Object.assign({},opAtual,{orient:op.orient,fotos:op.fotos});
+  var html=montar(atual,op);
+  var y=0;try{y=frame.contentWindow.scrollY||0}catch(e){}
+  var d=frame.contentDocument;d.open();d.write(html);d.close();
+  var imgs=[].slice.call(d.images);
+  var pronto=function(){aplicarZoom();try{frame.contentWindow.scrollTo(0,y)}catch(e){}try{frame.contentWindow.focus()}catch(e){}};
+  pronto();
+  Promise.all(imgs.map(function(im){return im.complete?1:new Promise(function(ok){im.onload=im.onerror=ok})})).then(pronto);
+  // teclas também funcionam com o foco dentro do documento (controle remoto da TV)
+  try{d.addEventListener('keydown',teclas)}catch(e){}
+}
+function abrir(p,op){
+  if(!p)return;if(typeof window.tdmMontarPDF!=='function'){alert('Gerador do documento não carregado.');return}
+  var pr=pref();op=op||{};
+  atual=p;opAtual=op.modelo==='compra'?op:null;
+  var optC=$('tvModelo').querySelector('option[value=compra]');optC.hidden=!opAtual;
+  $('tvModelo').value=op.modelo||(pr.modelo&&pr.modelo!=='compra'?pr.modelo:'cliente');
+  $('tvOrient').value=op.orient||pr.orient||'retrato';
+  $('tvFotos').checked=op.fotos!=null?!!op.fotos:pr.fotos!==false;
+  var venda=N(p.formacaoVenda&&p.formacaoVenda.valorVenda)||N(p.financeiro&&p.financeiro.total);
+  $('tvTitulo').textContent='Pedido '+(p.numero||'')+(p.cliente?' · '+p.cliente:'');
+  $('tvSub').textContent=[p.cidadeCliente||p.cidade,venda?R(venda):''].filter(Boolean).join(' · ')||'Visualização na tela — não abre a impressão';
+  ajustar=true;box.classList.remove('sem-barra');box.classList.add('open');document.body.style.overflow='hidden';
+  desenhar();
+}
+function fechar(){
+  if(document.fullscreenElement===box&&document.exitFullscreen){try{document.exitFullscreen()}catch(e){}}
+  box.classList.remove('open');document.body.style.overflow='';atual=null;opAtual=null;
+  try{var d=frame.contentDocument;d.open();d.write('');d.close()}catch(e){}
+}
+function telaCheia(){
+  try{
+    if(document.fullscreenElement){document.exitFullscreen();return}
+    var f=box.requestFullscreen||box.webkitRequestFullscreen;if(f)f.call(box);else alert('Este navegador não permite tela cheia. Use a tecla F11 ou o botão de tela cheia da TV.');
+  }catch(e){}
+}
+function novaAba(){
+  if(!atual)return;
+  var op={modelo:$('tvModelo').value,orient:$('tvOrient').value,fotos:$('tvFotos').checked};
+  if(op.modelo==='compra'&&opAtual)op=Object.assign({},opAtual,{orient:op.orient,fotos:op.fotos});
+  var ajuste='<script>(function(){function f(){var b=document.body;b.style.zoom=1;var w=b.getBoundingClientRect().width||794;b.style.zoom=String(Math.max(.3,Math.min(4,(innerWidth-40)/w)))}addEventListener("load",f);addEventListener("resize",f)})()<\/script>';
+  var html=montar(atual,op).replace('</body>',ajuste+'</body>');
+  var url=URL.createObjectURL(new Blob([html],{type:'text/html;charset=utf-8'}));
+  var w=window.open(url,'_blank');
+  if(!w){alert('O navegador bloqueou a nova aba. Libere pop-ups para este aplicativo e tente de novo.')}
+  setTimeout(function(){URL.revokeObjectURL(url)},60000);
+}
+function mudarZoom(fator){ajustar=false;zoom=Math.max(0.3,Math.min(4,Math.round(zoom*fator*100)/100));aplicarZoom()}
+function teclas(e){
+  if(!box.classList.contains('open'))return;
+  var t=e.target&&e.target.tagName;if(t==='SELECT'||t==='INPUT')return;
+  var k=e.key;
+  if(k==='Escape'){if(document.fullscreenElement)return;e.preventDefault();fechar()}
+  else if(k==='+'||k==='='){e.preventDefault();mudarZoom(1.1)}
+  else if(k==='-'||k==='_'){e.preventDefault();mudarZoom(1/1.1)}
+  else if(k==='0'){e.preventDefault();ajustar=true;aplicarZoom()}
+  else if(k==='f'||k==='F'){e.preventDefault();telaCheia()}
+  else if(k==='b'||k==='B'){e.preventDefault();box.classList.toggle('sem-barra');setTimeout(aplicarZoom,50)}
+}
+box.addEventListener('click',function(e){
+  var b=e.target.closest('[data-tv]');if(!b)return;var a=b.getAttribute('data-tv');
+  if(a==='fechar')fechar();else if(a==='mais')mudarZoom(1.1);else if(a==='menos')mudarZoom(1/1.1);
+  else if(a==='ajustar'){ajustar=true;aplicarZoom()}else if(a==='cheia')telaCheia();else if(a==='aba')novaAba();
+  else if(a==='ocultar'||a==='mostrar'){box.classList.toggle('sem-barra');setTimeout(aplicarZoom,50)}
+});
+['tvModelo','tvOrient','tvFotos'].forEach(function(id){$(id).addEventListener('change',function(){if(id==='tvOrient')ajustar=true;desenhar()})});
+document.addEventListener('keydown',teclas);
+window.addEventListener('resize',function(){if(box.classList.contains('open')&&ajustar)aplicarZoom()});
+document.addEventListener('fullscreenchange',function(){setTimeout(function(){if(box.classList.contains('open')&&ajustar)aplicarZoom()},120)});
+window.tdmVisualizarPedido=abrir;
+})();
+</script>
